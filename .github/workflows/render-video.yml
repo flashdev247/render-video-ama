@@ -59,10 +59,27 @@ jobs:
           cache: pip
           cache-dependency-path: video/requirements.txt
 
-      # ffmpeg bản dựng sẵn (có cache), không dùng apt-get: apt trên runner có thể đứng chờ câu hỏi tương tác
+      # ffmpeg static của BtbN (GitHub Releases, vài giây). Không dùng FedericoCarboni/setup-ffmpeg@v3 nữa: action này
+      # đọc phiên bản từ README của bản build và đã hỏng ("Failed to read version from readme"). Tải lỗi thì lùi về apt,
+      # chạy không tương tác để apt không đứng chờ câu hỏi.
       - name: Cài ffmpeg
-        uses: FedericoCarboni/setup-ffmpeg@v3
         timeout-minutes: 5
+        run: |
+          dir="$RUNNER_TEMP/ffmpeg"
+          if curl -fsSL --retry 3 --max-time 180 \
+              https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz \
+              -o "$RUNNER_TEMP/ffmpeg.tar.xz"; then
+            mkdir -p "$dir"
+            tar -xJf "$RUNNER_TEMP/ffmpeg.tar.xz" -C "$dir" --strip-components=1
+            echo "$dir/bin" >> "$GITHUB_PATH"
+            export PATH="$dir/bin:$PATH"
+          else
+            echo "::warning::Không tải được ffmpeg của BtbN, cài bằng apt"
+            sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+          ffmpeg -hide_banner -version | head -1
+          ffprobe -hide_banner -version | head -1
 
       - name: Cài edge-tts và thư viện Node
         timeout-minutes: 5
