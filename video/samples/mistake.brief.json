@@ -1,0 +1,70 @@
+{
+  "video_id": 0,
+  "template": "mistake",
+  "voice": "vi-VN-HoaiMyNeural",
+  "brand": {
+    "name": "Brand Mẫu",
+    "host": "example.com",
+    "cta_label": "example.com",
+    "colors": {
+      "primary": "#1E293B",
+      "accent": "#4F46E5",
+      "background": "#0F172A",
+      "text": "#FFFFFF"
+    },
+    "font": "Be Vietnam Pro",
+    "logo_url": null,
+    "voices": {
+      "host": "vi-VN-HoaiMyNeural",
+      "khach": "vi-VN-NamMinhNeural"
+    },
+    "hashtags": [
+      "#BrandMau"
+    ]
+  },
+  "persona": {
+    "key": "student",
+    "label": "Học sinh",
+    "tone": "Gần gũi, dễ hiểu, khích lệ."
+  },
+  "facts": {
+    "site_topic": {
+      "title": "Thì hiện tại đơn với He/She/It",
+      "angle": "Lỗi quên thêm s/es khi chủ ngữ số ít",
+      "grade": "6"
+    },
+    "question": {
+      "key": "q-unit3-1",
+      "type": "single_choice",
+      "stem": "She ___ to school every day.",
+      "options": [
+        "go",
+        "goes",
+        "going",
+        "gone"
+      ],
+      "answer": "goes",
+      "explanation": "Chủ ngữ She là ngôi thứ ba số ít nên động từ thêm es: goes."
+    }
+  },
+  "images": [],
+  "allowed_claims": [],
+  "cta": {
+    "label": "example.com",
+    "url": "https://example.com/luyen-tap/unit-3?utm_source=youtube"
+  },
+  "seo": {
+    "keywords": [
+      "thì hiện tại đơn",
+      "tiếng anh lớp 6"
+    ]
+  },
+  "script": null,
+  "ai_label": "Có sử dụng AI",
+  "channels": [
+    "youtube",
+    "tiktok"
+  ],
+  "made_for_kids": false,
+  "no_ai_cover": true
+}

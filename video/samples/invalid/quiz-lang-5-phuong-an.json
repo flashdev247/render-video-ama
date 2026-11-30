@@ -1,0 +1,128 @@
+{
+  "brief": {
+    "video_id": 0,
+    "template": "quiz-lang",
+    "voice": "vi-VN-HoaiMyNeural",
+    "brand": {
+      "name": "Brand Mẫu",
+      "host": "example.com",
+      "cta_label": "example.com",
+      "colors": {
+        "primary": "#1E293B",
+        "accent": "#4F46E5",
+        "background": "#0F172A",
+        "text": "#FFFFFF"
+      },
+      "font": "Be Vietnam Pro",
+      "logo_url": null,
+      "voices": {
+        "host": "vi-VN-HoaiMyNeural",
+        "khach": "vi-VN-NamMinhNeural"
+      },
+      "hashtags": [
+        "#BrandMau"
+      ]
+    },
+    "persona": {
+      "key": "student",
+      "label": "Học sinh",
+      "tone": "Gần gũi, dễ hiểu, khích lệ."
+    },
+    "facts": {
+      "site_topic": {
+        "title": "Thì hiện tại đơn với He/She/It",
+        "angle": "Lỗi quên thêm s/es khi chủ ngữ số ít",
+        "grade": "6"
+      },
+      "question": {
+        "key": "q-unit3-1",
+        "type": "single_choice",
+        "stem": "She ___ to school every day.",
+        "options": [
+          "go",
+          "goes",
+          "going",
+          "gone"
+        ],
+        "answer": "goes",
+        "explanation": "Chủ ngữ She là ngôi thứ ba số ít nên động từ thêm es: goes."
+      },
+      "words": [
+        {
+          "lemma": "go",
+          "meaning_vi": "đi",
+          "ipa": "/ɡoʊ/",
+          "example": "I go to school."
+        }
+      ]
+    },
+    "images": [],
+    "allowed_claims": [],
+    "cta": {
+      "label": "example.com",
+      "url": "https://example.com/luyen-tap/unit-3?utm_source=youtube"
+    },
+    "seo": {
+      "keywords": [
+        "thì hiện tại đơn",
+        "tiếng anh lớp 6"
+      ]
+    },
+    "script": null,
+    "ai_label": "Có sử dụng AI",
+    "channels": [
+      "youtube",
+      "tiktok"
+    ],
+    "made_for_kids": false,
+    "no_ai_cover": true
+  },
+  "script": {
+    "template": "quiz-lang",
+    "voice": "vi-VN-HoaiMyNeural",
+    "keyword": "thì hiện tại đơn",
+    "quiz_lang": {
+      "stem": "She ___ to school every day.",
+      "options": [
+        "go",
+        "goes",
+        "going",
+        "gone",
+        "went"
+      ],
+      "answer": "goes",
+      "explanation": "She là ngôi thứ ba số ít nên động từ thêm es."
+    },
+    "scenes": [
+      {
+        "type": "hook",
+        "title": "Câu này *dễ sai* lắm!",
+        "voiceover": "Thử sức với thì hiện tại đơn nhé, câu này nhiều bạn chọn sai lắm!"
+      },
+      {
+        "type": "question",
+        "title": "Chọn *đáp án đúng*",
+        "voiceover": "Điền vào chỗ trống: She mấy to school every day. Go, goes, going hay gone? Bạn chọn đi!",
+        "hold": 3
+      },
+      {
+        "type": "reveal",
+        "title": "Đáp án: *goes*",
+        "voiceover": "Đáp án là goes! She là ngôi thứ ba số ít nên động từ phải thêm es."
+      },
+      {
+        "type": "cta",
+        "title": "Luyện thêm *mỗi ngày*",
+        "voiceover": "Bạn chọn đúng không? Vào example chấm com luyện thêm câu hỏi nhé!"
+      }
+    ],
+    "caption": "Thì hiện tại đơn: She ___ to school every day? Bình luận đáp án của bạn nhé!",
+    "hashtags": [
+      "#TiengAnh",
+      "#BrandMau"
+    ],
+    "youtube_title": "Thì hiện tại đơn: chọn đáp án đúng #Shorts",
+    "youtube_description": "Thì hiện tại đơn với He, She, It: thử chọn đáp án đúng và xem giải thích ngắn."
+  },
+  "expect": "Sai cấu trúc /quiz_lang/options"
+}

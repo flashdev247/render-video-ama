@@ -25,7 +25,10 @@
         "web-build",
         "quiz-ab",
         "chat-skit",
-        "site-tour"
+        "site-tour",
+        "quiz-lang",
+        "checklist",
+        "mistake"
       ]
     },
     "voice": {
@@ -69,6 +72,10 @@
               "answer",
               "msg",
               "tour",
+              "question",
+              "reveal",
+              "wrong",
+              "right",
               "cta"
             ]
           },
@@ -108,7 +115,7 @@
               "serious",
               "point"
             ],
-            "description": "Biểu cảm của linh vật trong cảnh (khi brand có linh vật)"
+            "description": "Không còn dùng (trước là biểu cảm linh vật); giữ để kịch bản cũ vẫn hợp lệ"
           },
           "section": {
             "type": "integer",
@@ -120,7 +127,7 @@
             "type": "number",
             "minimum": 0,
             "maximum": 4,
-            "description": "Mẫu quiz-ab: giây đếm ngược thêm sau lời thoại (chỉ cảnh \"choice\")"
+            "description": "Mẫu quiz-ab / quiz-lang: giây đếm ngược thêm sau lời thoại (chỉ cảnh \"choice\" / \"question\")"
           },
           "speaker": {
             "type": "string",
@@ -284,6 +291,44 @@
             "a",
             "b"
           ]
+        }
+      }
+    },
+    "quiz_lang": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stem",
+        "options",
+        "answer",
+        "explanation"
+      ],
+      "description": "Mẫu quiz-lang: câu hỏi lấy nguyên văn từ brief.facts.question (đề, phương án, đáp án); giải thích ≤ 20 từ",
+      "properties": {
+        "stem": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
         }
       }
     }
