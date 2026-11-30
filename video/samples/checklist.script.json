@@ -1,0 +1,42 @@
+{
+  "template": "checklist",
+  "voice": "vi-VN-HoaiMyNeural",
+  "keyword": "ôn tập giữa kỳ",
+  "scenes": [
+    {
+      "type": "hook",
+      "title": "Sắp kiểm tra? *Ôn ngay*",
+      "voiceover": "Sắp kiểm tra rồi, đây là danh sách ôn tập giữa kỳ bạn cần tick hết nhé!"
+    },
+    {
+      "type": "point",
+      "index": 1,
+      "title": "Unit 3: My friends",
+      "voiceover": "Một, ôn lại Unit ba về bạn bè, nhất là từ miêu tả tính cách."
+    },
+    {
+      "type": "point",
+      "index": 2,
+      "title": "Unit 4: My neighbourhood",
+      "voiceover": "Hai, Unit bốn về khu phố, nhớ các từ chỉ địa điểm."
+    },
+    {
+      "type": "point",
+      "index": 3,
+      "title": "Ngữ pháp: so sánh hơn",
+      "voiceover": "Ba, ngữ pháp so sánh hơn, luyện thêm vài câu cho chắc."
+    },
+    {
+      "type": "cta",
+      "title": "Tick xong *chưa*?",
+      "voiceover": "Lưu lại danh sách này và vào example chấm com luyện tập nhé!"
+    }
+  ],
+  "caption": "Ôn tập giữa kỳ tiếng Anh lớp 6: lưu lại danh sách này nhé!",
+  "hashtags": [
+    "#TiengAnh",
+    "#BrandMau"
+  ],
+  "youtube_title": "Ôn tập giữa kỳ tiếng Anh lớp 6 #Shorts",
+  "youtube_description": "Ôn tập giữa kỳ: các Unit và chủ điểm ngữ pháp cần ôn trước bài kiểm tra."
+}

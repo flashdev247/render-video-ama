@@ -1,0 +1,34 @@
+{
+  "template": "mistake",
+  "voice": "vi-VN-HoaiMyNeural",
+  "keyword": "thì hiện tại đơn",
+  "scenes": [
+    {
+      "type": "hook",
+      "title": "Lỗi *thì hiện tại đơn*",
+      "voiceover": "Lỗi thì hiện tại đơn mà rất nhiều bạn mắc, xem bạn có bị không nhé!"
+    },
+    {
+      "type": "wrong",
+      "title": "She go to school",
+      "voiceover": "Nhiều bạn viết She go to school, quên mất động từ cần đổi."
+    },
+    {
+      "type": "right",
+      "title": "She *goes* to school",
+      "voiceover": "Đúng phải là goes, vì She là ngôi thứ ba số ít nên thêm es."
+    },
+    {
+      "type": "cta",
+      "title": "Luyện thêm *ngay*",
+      "voiceover": "Bạn từng sai câu này chưa? Vào example chấm com luyện thêm nhé!"
+    }
+  ],
+  "caption": "Thì hiện tại đơn: đừng quên thêm s/es với He, She, It nhé!",
+  "hashtags": [
+    "#TiengAnh",
+    "#BrandMau"
+  ],
+  "youtube_title": "Thì hiện tại đơn: lỗi hay sai #Shorts",
+  "youtube_description": "Thì hiện tại đơn với He, She, It: lỗi quên thêm s/es và cách sửa."
+}

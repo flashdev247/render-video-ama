@@ -1,5 +1,5 @@
 // Dựng composition HTML cho từng mẫu với mốc giọng đọc giả (không cần edge-tts / ffmpeg / Chrome):
-// kiểm tra màu, logo, linh vật, avatar lấy theo brand và không còn màu thương hiệu cũ viết cứng.
+// kiểm tra màu, logo, avatar lấy theo brand và không còn màu thương hiệu cũ viết cứng.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { resolveBrand } from '../lib/brand.mjs';
 import { compose } from '../lib/compose.mjs';
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../samples/${p}`, import.meta.url), 'utf8'));
-const NAMES = ['tips', 'project-showcase', 'review-quote', 'before-after', 'myth-fact', 'web-build', 'quiz-ab', 'chat-skit', 'site-tour'];
+const NAMES = ['tips', 'project-showcase', 'review-quote', 'before-after', 'myth-fact', 'web-build', 'quiz-ab', 'chat-skit', 'site-tour', 'quiz-lang', 'checklist', 'mistake'];
 // Màu thương hiệu bản gốc (cam, xanh navy, navy đậm) viết dạng RGB để chính file test không chứa mã màu cũ
 const OLD_RGB = [[249, 115, 22], [11, 31, 58], [7, 20, 39]];
 const hex = (rgb) => `#${rgb.map((n) => n.toString(16).padStart(2, '0')).join('')}`;
@@ -75,22 +75,19 @@ test('nút CTA: thiếu brief.cta.label thì lấy brand.cta_label, rồi brand.
     assert.match(b.html, /<div class="pill">tiemhoa\.vn<\/div>/);
 });
 
-test('linh vật: "none" không vẽ, "tia" vẽ và tô theo màu brand', async () => {
-    const none = await build('project-showcase');
-    assert.doesNotMatch(none.html, /id="tia"/);
-    const tia = await build('project-showcase', { brand: { mascot: 'tia', colors: { accent: '#14B8A6' } } });
-    assert.match(tia.html, /id="tia"/);
-    assert.match(tia.html, /stop-color: var\(--accent\)/);
-    assert.ok(tia.sfx.some((x) => x.name === 'zap'));
+test('không còn linh vật: brand cũ có mascot "tia" cũng không vẽ', async () => {
+    const old = await build('project-showcase', { brand: { mascot: 'tia', colors: { accent: '#14B8A6' } } });
+    assert.doesNotMatch(old.html, /id="tia"/);
+    assert.ok(!old.sfx.some((x) => x.name === 'zap'));
 });
 
-test('chat-skit: avatar người dẫn là chữ cái đầu tên brand khi không có linh vật', async () => {
+test('chat-skit: avatar người dẫn là chữ cái đầu tên brand', async () => {
     const { html } = await build('chat-skit', { brand: { name: 'Tiệm Hoa' } });
     assert.match(html, /from-host/);
     assert.match(html, />T<\/text>/);
-    const tia = await build('chat-skit', { brand: { name: 'Tiệm Hoa', mascot: 'tia' } });
-    assert.doesNotMatch(tia.html, />T<\/text>/);
-    assert.match(tia.html, /M36 10 L20 36/);
+    const old = await build('chat-skit', { brand: { name: 'Tiệm Hoa', mascot: 'tia' } });
+    assert.match(old.html, />T<\/text>/);
+    assert.doesNotMatch(old.html, /M36 10 L20 36/);
 });
 
 test('before-after: nhãn trung tính, đổi được qua brief.labels', async () => {
@@ -99,4 +96,17 @@ test('before-after: nhãn trung tính, đổi được qua brief.labels', async 
     assert.match(a.html, /BÂY GIỜ/);
     const b = await build('before-after', { labels: { after: 'SAU KHI DÙNG APP' } });
     assert.match(b.html, /SAU KHI DÙNG APP/);
+});
+
+test('nhãn AI của website: hiện 3 giây đầu khi brief có ai_label', async () => {
+    const { html } = await build('quiz-lang');
+    assert.match(html, /class="ai-label"[^>]*data-start="0" data-duration="3\.00">Có sử dụng AI</);
+    const plain = await build('tips');
+    assert.doesNotMatch(plain.html, /class="ai-label"/);
+});
+
+test('quiz-lang: hiện đủ phương án, cảnh đáp án tô xanh đúng phương án', async () => {
+    const { html } = await build('quiz-lang');
+    for (const option of ['go', 'goes', 'going', 'gone']) assert.match(html, new RegExp(`<span>${option}</span>`));
+    assert.match(html, /class="ql-opt o1 good /);
 });

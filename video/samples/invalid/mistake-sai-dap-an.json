@@ -1,0 +1,107 @@
+{
+  "brief": {
+    "video_id": 0,
+    "template": "mistake",
+    "voice": "vi-VN-HoaiMyNeural",
+    "brand": {
+      "name": "Brand Mẫu",
+      "host": "example.com",
+      "cta_label": "example.com",
+      "colors": {
+        "primary": "#1E293B",
+        "accent": "#4F46E5",
+        "background": "#0F172A",
+        "text": "#FFFFFF"
+      },
+      "font": "Be Vietnam Pro",
+      "logo_url": null,
+      "voices": {
+        "host": "vi-VN-HoaiMyNeural",
+        "khach": "vi-VN-NamMinhNeural"
+      },
+      "hashtags": [
+        "#BrandMau"
+      ]
+    },
+    "persona": {
+      "key": "student",
+      "label": "Học sinh",
+      "tone": "Gần gũi, dễ hiểu, khích lệ."
+    },
+    "facts": {
+      "site_topic": {
+        "title": "Thì hiện tại đơn với He/She/It",
+        "angle": "Lỗi quên thêm s/es khi chủ ngữ số ít",
+        "grade": "6"
+      },
+      "question": {
+        "key": "q-unit3-1",
+        "type": "single_choice",
+        "stem": "She ___ to school every day.",
+        "options": [
+          "go",
+          "goes",
+          "going",
+          "gone"
+        ],
+        "answer": "goes",
+        "explanation": "Chủ ngữ She là ngôi thứ ba số ít nên động từ thêm es: goes."
+      }
+    },
+    "images": [],
+    "allowed_claims": [],
+    "cta": {
+      "label": "example.com",
+      "url": "https://example.com/luyen-tap/unit-3?utm_source=youtube"
+    },
+    "seo": {
+      "keywords": [
+        "thì hiện tại đơn",
+        "tiếng anh lớp 6"
+      ]
+    },
+    "script": null,
+    "ai_label": "Có sử dụng AI",
+    "channels": [
+      "youtube",
+      "tiktok"
+    ],
+    "made_for_kids": false,
+    "no_ai_cover": true
+  },
+  "script": {
+    "template": "mistake",
+    "voice": "vi-VN-HoaiMyNeural",
+    "keyword": "thì hiện tại đơn",
+    "scenes": [
+      {
+        "type": "hook",
+        "title": "Lỗi *thì hiện tại đơn*",
+        "voiceover": "Lỗi thì hiện tại đơn mà rất nhiều bạn mắc, xem bạn có bị không nhé!"
+      },
+      {
+        "type": "wrong",
+        "title": "She go to school",
+        "voiceover": "Nhiều bạn viết She go to school, quên mất động từ cần đổi."
+      },
+      {
+        "type": "right",
+        "title": "She *going* to school",
+        "voiceover": "Đúng phải là going, vì She là ngôi thứ ba số ít nên thêm đuôi."
+      },
+      {
+        "type": "cta",
+        "title": "Luyện thêm *ngay*",
+        "voiceover": "Bạn từng sai câu này chưa? Vào example chấm com luyện thêm nhé!"
+      }
+    ],
+    "caption": "Thì hiện tại đơn: đừng quên thêm s/es với He, She, It nhé!",
+    "hashtags": [
+      "#TiengAnh",
+      "#BrandMau"
+    ],
+    "youtube_title": "Thì hiện tại đơn: lỗi hay sai #Shorts",
+    "youtube_description": "Thì hiện tại đơn với He, She, It: lỗi quên thêm s/es và cách sửa."
+  },
+  "expect": "Cảnh \"right\" phải nêu đúng đáp án"
+}

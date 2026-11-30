@@ -5,7 +5,7 @@ import { validateScript } from '../lib/rules.mjs';
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../samples/${p}`, import.meta.url), 'utf8'));
 
-for (const name of ['tips', 'project-showcase', 'review-quote', 'before-after', 'myth-fact', 'web-build', 'quiz-ab', 'chat-skit', 'site-tour']) {
+for (const name of ['tips', 'project-showcase', 'review-quote', 'before-after', 'myth-fact', 'web-build', 'quiz-ab', 'chat-skit', 'site-tour', 'quiz-lang', 'checklist', 'mistake']) {
     test(`mẫu hợp lệ: ${name}`, () => {
         assert.deepEqual(validateScript(read(`${name}.script.json`), read(`${name}.brief.json`)), []);
     });
