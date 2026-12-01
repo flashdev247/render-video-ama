@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Tạo nhạc nền và hiệu ứng âm thanh bằng code (không lo bản quyền) cho bộ dựng video.
 
-python3 scripts/make-audio.py   (cần numpy + ffmpeg; chỉ chạy khi muốn đổi âm thanh, kết quả đã commit)
+python3 scripts/make-audio.py [--force]   (cần numpy + ffmpeg; chỉ tạo file còn thiếu, --force tạo lại tất cả; kết quả đã commit)
 
-Ra: assets/music/{upbeat,corporate,warm}.mp3 (vòng lặp liền mạch, render.mjs tự lặp đủ thời lượng)
+Ra: assets/music/<tâm trạng>[-số].mp3 theo MUSIC (vòng lặp liền mạch, render.mjs tự lặp đủ thời lượng)
     assets/sfx/{whoosh,pop,ding,hit,click,zap,tick,ting,type}.mp3
 """
 import subprocess
@@ -210,14 +210,38 @@ def save(audio: np.ndarray, path: Path, peak=0.9):
     print(path.relative_to(ROOT))
 
 
+# Nhạc nền: (tên file, tham số song()). Tên "<tâm trạng>[-số].mp3": render.mjs chọn theo tâm trạng của mẫu video và xoay
+# vòng theo mã video để các video liên tiếp không cùng một bài (lib/music.mjs).
+MUSIC = [
+    ("upbeat", dict(bpm=112, chords=[("C", ""), ("G", ""), ("A", "m"), ("F", "")])),
+    ("upbeat-2", dict(bpm=118, chords=[("G", ""), ("D", ""), ("E", "m"), ("C", "")], bright=1.1)),
+    ("upbeat-3", dict(bpm=108, chords=[("A", ""), ("E", ""), ("F#", "m"), ("D", "")], bright=1.2, pad_vol=0.1)),
+    ("corporate", dict(bpm=100, chords=[("D", ""), ("A", ""), ("B", "m"), ("G", "")], drums=0.8, pad_vol=0.16)),
+    ("corporate-2", dict(bpm=96, chords=[("C", ""), ("A", "m"), ("F", ""), ("G", "")], drums=0.7, pad_vol=0.16)),
+    ("corporate-3", dict(bpm=104, chords=[("E", "m"), ("C", ""), ("G", ""), ("D", "")], drums=0.75, pad_vol=0.14, bright=0.9)),
+    ("warm", dict(bpm=88, chords=[("F", ""), ("C", ""), ("D", "m"), ("A#", "")], drums=0.55, pad_vol=0.18, bright=0.7)),
+    ("warm-2", dict(bpm=84, chords=[("G", ""), ("E", "m"), ("C", ""), ("D", "")], drums=0.5, pad_vol=0.2, bright=0.65)),
+    ("warm-3", dict(bpm=90, chords=[("D", ""), ("B", "m"), ("G", ""), ("A", "")], drums=0.5, pad_vol=0.18, bright=0.7)),
+    ("chill", dict(bpm=80, chords=[("A", "m"), ("F", ""), ("C", ""), ("G", "")], drums=0.35, pad_vol=0.22, bright=0.55)),
+    ("chill-2", dict(bpm=76, chords=[("D", "m"), ("A#", ""), ("F", ""), ("C", "")], drums=0.3, pad_vol=0.22, bright=0.5)),
+    ("energetic", dict(bpm=124, chords=[("E", "m"), ("C", ""), ("G", ""), ("D", "")], drums=1.0, bright=1.25)),
+    ("energetic-2", dict(bpm=128, chords=[("F#", "m"), ("D", ""), ("A", ""), ("E", "")], drums=1.0, bright=1.3, pad_vol=0.1)),
+]
+
+
 def main() -> None:
+    import sys
+
+    # Mặc định chỉ tạo file còn thiếu (file đã commit giữ nguyên); --force tạo lại tất cả
+    force = "--force" in sys.argv
     music = ROOT / "assets" / "music"
-    save(song(112, [("C", ""), ("G", ""), ("A", "m"), ("F", "")]), music / "upbeat.mp3")
-    save(song(100, [("D", ""), ("A", ""), ("B", "m"), ("G", "")], drums=0.8, pad_vol=0.16), music / "corporate.mp3")
-    save(song(88, [("F", ""), ("C", ""), ("D", "m"), ("A#", "")], drums=0.55, pad_vol=0.18, bright=0.7), music / "warm.mp3")
+    for name, params in MUSIC:
+        if force or not (music / f"{name}.mp3").exists():
+            save(song(**params), music / f"{name}.mp3")
     sfx = ROOT / "assets" / "sfx"
     for name, fn in [("whoosh", whoosh), ("pop", pop), ("ding", ding), ("hit", hit), ("click", click), ("zap", zap), ("tick", tick), ("ting", ting), ("type", type_key)]:
-        save(fn(), sfx / f"{name}.mp3")
+        if force or not (sfx / f"{name}.mp3").exists():
+            save(fn(), sfx / f"{name}.mp3")
 
 
 if __name__ == "__main__":
