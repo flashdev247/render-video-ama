@@ -12,6 +12,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, promisify } from 'node:util';
 import { resolveBrand } from '../lib/brand.mjs';
+import { pickTrack } from '../lib/music.mjs';
 import { compose, sceneVoices } from '../lib/compose.mjs';
 import { validateScript } from '../lib/rules.mjs';
 import { toSrt } from '../lib/srt.mjs';
@@ -90,20 +91,19 @@ async function fetchLogo(src, baseDir, work) {
     }
 }
 
-// Nhạc nền theo mẫu video (tự tạo bằng scripts/make-audio.py, không lo bản quyền)
-const MOOD = { tips: 'upbeat', 'project-showcase': 'corporate', 'review-quote': 'warm', 'before-after': 'corporate', 'myth-fact': 'upbeat', 'web-build': 'upbeat', 'quiz-ab': 'upbeat', 'chat-skit': 'warm', 'site-tour': 'corporate', 'quiz-lang': 'upbeat', checklist: 'upbeat', mistake: 'upbeat' };
-
-/** Chọn nhạc nền: theo tâm trạng của mẫu, không có thì chọn cố định theo nội dung; không có nhạc thì bỏ qua. */
-function pickMusic(script) {
+/**
+ * Chọn nhạc nền (lib/music.mjs): bài thuộc tâm trạng của mẫu, xoay vòng theo mã video để video liên tiếp không trùng bài;
+ * không có nhạc thì bỏ qua.
+ */
+function pickMusic(script, brief) {
     if (args.music === 'none') return null;
     if (args.music !== 'auto') return resolve(args.music);
     const dir = join(ROOT, 'assets', 'music');
-    const tracks = existsSync(dir) ? readdirSync(dir).filter((f) => /\.(mp3|m4a|wav)$/i.test(f)).sort() : [];
-    if (!tracks.length) return null;
-    const mood = tracks.find((f) => f.startsWith(`${MOOD[script.template]}.`));
-    if (mood) return join(dir, mood);
-    const seed = [...script.scenes[0].title].reduce((s, c) => (s * 31 + c.codePointAt(0)) >>> 0, 7);
-    return join(dir, tracks[seed % tracks.length]);
+    const files = existsSync(dir) ? readdirSync(dir) : [];
+    const key = Number.isInteger(brief?.video_id) ? brief.video_id : script.scenes[0].title;
+    const track = pickTrack(files, script.template, key);
+
+    return track ? join(dir, track) : null;
 }
 
 async function main() {
@@ -195,7 +195,7 @@ async function main() {
 
     // 6. Nhạc nền (nhỏ, tắt dần ở cuối) + chuẩn âm lượng -14 LUFS cho Reels/Shorts
     mkdirSync(dirname(resolve(args.out)), { recursive: true });
-    const music = pickMusic(script);
+    const music = pickMusic(script, brief);
     const fadeAt = Math.max(duration - 2, 0).toFixed(2);
     const ffArgs = ['-v', 'error', '-y', '-i', raw];
     let filter;

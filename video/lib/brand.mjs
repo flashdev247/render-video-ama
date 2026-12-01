@@ -8,10 +8,13 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const FONT_DIR = join(ROOT, 'assets', 'fonts');
 
-/** Màu mặc định trung tính (slate + indigo). */
+/**
+ * Màu mặc định xám trung tính, chỉ dùng khi brief thiếu màu (app luôn gửi màu của brand hoặc màu tự sinh riêng cho brand).
+ * Không dùng bảng màu giống một brand thật để video không bị nhầm thương hiệu.
+ */
 export const DEFAULT_COLORS = Object.freeze({
-    primary: '#1E293B',
-    accent: '#4F46E5',
+    primary: '#374151',
+    accent: '#6B7280',
     background: '#0F172A',
     text: '#FFFFFF',
 });

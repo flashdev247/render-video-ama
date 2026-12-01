@@ -218,11 +218,11 @@ export function validateScript(script, brief = null) {
             if (q.options.length !== options.length || q.options.some((o, i) => normalize(o) !== options[i])) errors.push('quiz_lang.options phải giữ nguyên các phương án trong brief.facts.question.');
             if (normalize(q.answer) !== normalize(question.answer)) errors.push('quiz_lang.answer phải là đáp án trong brief.facts.question.');
         }
-        // Danh sách ôn (checklist): mỗi ý là một Unit hoặc chủ điểm ngữ pháp có trong brief
-        const items = [...(brief.facts?.units ?? []), ...(brief.facts?.grammar ?? [])].map((x) => lower(x?.title ?? x)).filter(Boolean);
+        // Checklist: mỗi ý là một mục có trong brief (Unit / chủ điểm ngữ pháp của website, hoặc facts.checklist của ý tưởng)
+        const items = [...(brief.facts?.units ?? []), ...(brief.facts?.grammar ?? []), ...(brief.facts?.checklist ?? [])].map((x) => lower(x?.title ?? x)).filter(Boolean);
         if (script.template === 'checklist' && items.length) {
             scenes.forEach((s, i) => {
-                if (s.type === 'point' && !items.some((item) => lower(plain(s.title)).includes(item) || lower(s.body).includes(item))) errors.push(`Cảnh ${i + 1}: mỗi ý của "checklist" phải là một Unit / chủ điểm ngữ pháp trong brief.`);
+                if (s.type === 'point' && !items.some((item) => lower(plain(s.title)).includes(item) || lower(s.body).includes(item))) errors.push(`Cảnh ${i + 1}: mỗi ý của "checklist" phải là một mục trong brief (facts.checklist / units / grammar).`);
             });
         }
         // Lỗi hay sai (mistake): cảnh "right" phải nói đúng đáp án trong brief
