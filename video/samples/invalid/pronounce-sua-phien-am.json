@@ -1,0 +1,126 @@
+{
+  "brief": {
+    "video_id": 0,
+    "template": "pronounce",
+    "voice": "vi-VN-HoaiMyNeural",
+    "brand": {
+      "name": "Brand Mẫu",
+      "host": "example.com",
+      "cta_label": "example.com",
+      "colors": {
+        "primary": "#1E293B",
+        "accent": "#4F46E5",
+        "background": "#0F172A",
+        "text": "#FFFFFF"
+      },
+      "font": "Be Vietnam Pro",
+      "logo_url": null,
+      "voices": {
+        "host": "vi-VN-HoaiMyNeural",
+        "khach": "vi-VN-NamMinhNeural",
+        "foreign": "en-US-JennyNeural",
+        "foreign_2": "en-US-GuyNeural"
+      },
+      "hashtags": [
+        "#BrandMau"
+      ]
+    },
+    "persona": {
+      "key": "worker",
+      "label": "Người đi làm",
+      "tone": "Gần gũi, thực tế, khích lệ."
+    },
+    "facts": {
+      "pronounce": {
+        "focus": "Âm cuối /l/",
+        "words": [
+          {
+            "word": "school",
+            "ipa": "/skuːl/",
+            "tip": "Cuối từ cong lưỡi chạm răng trên, đừng bỏ âm l."
+          },
+          {
+            "word": "feel",
+            "ipa": "/fiːl/",
+            "tip": "Kéo dài âm i rồi chạm lưỡi ra âm l."
+          }
+        ]
+      }
+    },
+    "images": [],
+    "allowed_claims": [],
+    "cta": {
+      "label": "example.com",
+      "url": "https://example.com/luyen-tap"
+    },
+    "seo": {
+      "keywords": [
+        "phát âm tiếng anh"
+      ]
+    },
+    "script": null,
+    "no_ai_cover": true,
+    "category": {
+      "key": "language_learning",
+      "label": "Giáo dục – học ngoại ngữ",
+      "guide": [
+        "Mỗi video dạy MỘT điều dùng được ngay."
+      ],
+      "hook_examples": [
+        "Bạn có đang nói sai câu này không?"
+      ],
+      "foreign_language": "en"
+    }
+  },
+  "script": {
+    "template": "pronounce",
+    "voice": "vi-VN-HoaiMyNeural",
+    "keyword": "phát âm tiếng anh",
+    "pronounce": {
+      "focus": "Âm cuối /l/",
+      "words": [
+        {
+          "word": "school",
+          "ipa": "/skul/",
+          "tip": "Cuối từ cong lưỡi chạm răng trên, đừng bỏ âm l."
+        },
+        {
+          "word": "feel",
+          "ipa": "/fiːl/",
+          "tip": "Kéo dài âm i rồi chạm lưỡi ra âm l."
+        }
+      ]
+    },
+    "scenes": [
+      {
+        "type": "hook",
+        "title": "Đọc sai *âm cuối*?",
+        "voiceover": "Phát âm tiếng anh: đọc thiếu âm cuối l là người nghe khó hiểu ngay đấy!"
+      },
+      {
+        "type": "sound",
+        "title": "Giữ *âm l* cuối từ",
+        "voiceover": "[[school]]. Cuối từ cong lưỡi chạm răng trên, đừng bỏ âm l. Nghe lại: [[school]]."
+      },
+      {
+        "type": "sound",
+        "title": "Kéo dài rồi *chạm lưỡi*",
+        "voiceover": "[[feel]]. Kéo dài âm i rồi chạm lưỡi ra âm l. Nghe lại: [[feel]]."
+      },
+      {
+        "type": "cta",
+        "title": "Luyện nói *mỗi ngày*",
+        "voiceover": "Đọc theo ngay nhé, rồi vào example chấm com luyện nói thêm!"
+      }
+    ],
+    "caption": "Phát âm tiếng anh: đừng bỏ âm cuối /l/ trong school, feel. Bạn hay đọc sai âm nào?",
+    "hashtags": [
+      "#PhatAmTiengAnh",
+      "#TiengAnh",
+      "#BrandMau"
+    ],
+    "youtube_title": "Phát âm tiếng anh: âm cuối /l/ #Shorts",
+    "youtube_description": "Phát âm tiếng anh: luyện âm cuối /l/ với school và feel. https://example.com/luyen-tap"
+  },
+  "expect": "phải giữ nguyên phiên âm"
+}

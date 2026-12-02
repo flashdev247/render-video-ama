@@ -15,61 +15,33 @@ Người dẫn chuyện là **{{BRAND_NAME}}**: xưng "{{BRAND_NAME}}", gọi ng
 
 Reels/Shorts cho video xem thử với vài người: nếu họ **vuốt qua trong 1–2 giây đầu** thì video không được đẩy tiếp. Video được **xem hết, xem lại, lưu, chia sẻ** thì được đề xuất rộng hơn.
 
-- **Hook (cảnh 1)**: lời thoại ≤ 12 từ, `title` ≤ 6–8 từ. Chọn một kiểu hợp persona, chỉ dùng dữ kiện trong brief:
-  - Cảnh báo sai lầm: "Đừng … trước khi biết điều này"
-  - Câu hỏi trúng nỗi đau: "Có khách hỏi mà không ai mua?"
-  - Kết quả trước, quá trình sau (mẫu dự án): "Cửa hàng này hết cảnh … nhờ…"
-  - Phản trực giác: "Đẹp chưa chắc đã bán được"
+- **Hook (cảnh 1)**: lời thoại ≤ 12 từ, `title` ≤ 6–8 từ. Chọn một kiểu hợp persona và ngành, chỉ dùng dữ kiện trong brief: cảnh báo sai lầm ("Đừng … trước khi biết điều này"), câu hỏi trúng nỗi đau, kết quả trước – quá trình sau, phản trực giác, rủ người xem thử sức.
+- **Ngành của brand** (`brief.category`): viết theo `category.guide` (người xem là ai, nói gì, CTA kiểu gì); `category.hook_examples` là câu hook mẫu hợp ngành (học giọng, không chép nguyên).
 - **Nếu brief có `hook_pattern`**: viết hook đúng kiểu đó (làm theo `hook_pattern.guide`), để các video liên tiếp của kênh không mở đầu giống nhau.
 - **Nếu brief có `facts.trend.hook`** (ý tưởng từ xu hướng / câu hỏi thật của khách): dùng ý câu hook đó (được sửa chữ cho tự nhiên, ≤ 12 từ) và nói đúng góc `facts.trend.angle`.
 - **Nếu brief có `facts.knowledge`** (chủ đề tự nghĩ từ kho tri thức của {{BRAND_NAME}}): nội dung về {{BRAND_NAME}} (thế mạnh, gói, con số, cách làm) chỉ lấy từ các câu trong `facts.knowledge`, không thêm cam kết hay số liệu khác; phần mẹo / kiến thức chung cho người xem thì được nói theo hiểu biết nghề, nhưng không kèm số liệu.
+- **Nếu brief có `facts.series`** (một tập của chuỗi theo mùa, vd ôn thi): `title` cảnh 1 có đúng số tập `facts.series.label` (vd "Ngày 5/30: …"); chọn **một** nội dung mới hợp `facts.topic.angle`, khác các tập trước trong `facts.series.previous`; CTA hẹn người xem tập sau.
 - Một video chỉ **một ý chính**. Hook mở câu hỏi, các cảnh sau trả lời.
 - Mỗi cảnh 1–2 câu, mỗi câu ≤ 15 từ, câu ngắn dễ nghe. Không rào đón, không chào hỏi dài.
-- Mẹo phải **làm theo được ngay** (người xem muốn lưu lại).
 - Câu cuối của CTA nối được về câu hook để video lặp lại tự nhiên.
 
 ## Cấu trúc video (20–35 giây)
 
 - `template` và `voice`: lấy đúng như trong brief.
 - Cảnh 1 `hook`.
-- Giữa: 2–4 cảnh, tùy mẫu:
-  - `tips`: các cảnh `point`, mỗi ý một cảnh, có `index` 1, 2, 3…
-    - Brief có `facts.post` (video **tóm tắt bài blog**): mỗi cảnh `point` là một ý trong `facts.post.key_points` (chọn 2–4 ý đáng giá nhất, nói gọn lại, không thêm ý ngoài bài). CTA mời người xem **đọc bài đầy đủ** trên {{BRAND_HOST}} (`cta.url` là link bài).
-  - `project-showcase`: các cảnh `point` Vấn đề → Giải pháp → Kết quả của dự án.
-  - `review-quote`: đúng 1 cảnh `quote` rồi 0–2 cảnh `point`.
-  - `before-after`: 1–2 cảnh `before` (vấn đề khách gặp **trước đây**, lấy từ `facts.project.problem`) rồi 1–2 cảnh `after` (giải pháp {{BRAND_NAME}} mang lại và kết quả, lấy từ `solution`, `results`, `features`; ít nhất 1 cảnh `after` có ảnh dự án). Hook nên là kết quả: "Cửa hàng này hết cảnh…".
-  - `myth-fact`: 1–2 cặp cảnh `myth` → `fact` liền nhau, có thể thêm 1 cảnh `point` (lời khuyên). `myth`: `title` là câu hiểu lầm (lấy ý từ `facts.topic.myth`), `fact`: `title` là sự thật (lấy ý từ `facts.topic.fact`). Ảnh trong brief là ảnh minh họa, có thể đặt ở `hook` hoặc `fact` làm nền.
-  - `web-build` (dựng trang web demo 30 giây theo `facts.idea`): thêm khối `site` ở cấp gốc kịch bản và 2–4 cảnh `build`.
-    - `site.brand`: tên cửa hàng demo tự đặt (2–24 ký tự, không trùng thương hiệu có thật, không phải {{BRAND_NAME}}); `site.palette`: dùng `facts.idea.palette`.
-    - `site.sections`: 3–4 phần, phần đầu `hero`. Mỗi phần có `kind` (`hero` | `features` | `steps` | `cta`), `heading` (≤ 40 ký tự), tùy chọn `text` (≤ 90), `items` (2–4 mục ≤ 28 ký tự, bắt buộc với `features` / `steps`), `button` (≤ 18).
-    - Nội dung trang đúng ngành và mục tiêu trong `facts.idea`, chữ ngắn như trang thật. Không ghi giá, không số liệu.
-    - Mỗi cảnh `build` có `section` (0 = phần đầu) dựng phần đó: code gõ dần ở trên, trang hiện ra ở dưới. `section` tăng dần, có thể bỏ qua phần ít quan trọng. Lời thoại giải thích **vì sao** phần đó giúp khách (không đọc lại code).
-    - Hook nói rõ đây là dựng thử ("Thử dựng trang cho tiệm bánh trong 30 giây"); CTA nói đây là bản demo và mời người xem liên hệ {{BRAND_NAME}}.
-  - `quiz-ab` (đố vui theo `facts.topic`): thêm khối `quiz` ở cấp gốc: `mock`, `a`, `b`, `correct` **lấy đúng** từ `facts.topic` (`a`/`b` được rút gọn ≤ 40 ký tự nhưng giữ ý). Cảnh giữa đúng 2 cảnh liền nhau:
-    - `choice`: `title` là câu hỏi (ý từ `facts.topic.question`), lời thoại giới thiệu 2 phương án rồi rủ người xem chọn ("Bạn chọn A hay B?"). Thêm `"hold": 3` (2–4 giây đếm ngược). Không nói đáp án.
-    - `answer`: `title` "Đáp án: *A*!" (hoặc B), lời thoại giải thích bằng ý của `facts.topic.why`.
-    - Hook rủ đoán ("Đố bạn…"), CTA hỏi người xem có đoán đúng không và mời bình luận A hoặc B trong caption.
-  - `chat-skit` (tiểu phẩm khung chat theo `facts.situation`): 4–6 cảnh `msg` liên tiếp, mỗi cảnh một tin nhắn, có `speaker`: `khach` (khách hỏi) hoặc `host` (người dẫn, đại diện {{BRAND_NAME}} trả lời).
-    - Tin đầu là khách hỏi (ý từ `facts.situation.question`), rồi xen kẽ; mỗi bên ít nhất 2 tin. `host` trả lời **chỉ bằng các ý trong `facts.situation.advice`**.
-    - `title` là chữ trong bong bóng chat (ngắn, ≤ 80 ký tự, *từ khóa* tô màu), `voiceover` là câu đọc lên (có thể dài hơn chút).
-    - Khách là **nhân vật minh họa** (video tự gắn nhãn "Tình huống minh họa"): không tên riêng, không chữ số, không giá, không kể kết quả kinh doanh. Viết như tin nhắn thật, xưng "mình"; `host` xưng "{{BRAND_NAME}}" hoặc lễ phép "ạ".
-    - Hook nêu câu hỏi chung mà nhiều người thắc mắc, CTA mời người xem nhắn hỏi {{BRAND_NAME}}.
-  - `site-tour` (quay trang web thật `facts.tour.url`, theo ý `facts.tour.angle`): 2–4 cảnh `tour`, mỗi cảnh cuộn tới một chữ trên trang.
-    - `target`: chép **nguyên văn** một mục trong `facts.tour.landmarks` (chữ đang hiện trên trang), mỗi cảnh một chữ khác nhau, nên theo thứ tự từ trên xuống.
-    - `action`: `tap` với nút / tab / link (con trỏ bấm vào), `scroll` với tiêu đề, khối nội dung (khoanh lại).
-    - `title` nói lợi ích của phần đó với khách (không chép lại `target`), `voiceover` dẫn người xem như đang cầm điện thoại lướt cùng.
-    - Giá tiền trên trang bị làm mờ: không đọc, không nhắc con số giá. `kind` = `project` là trang của khách: khen phần giúp khách của họ, dùng `facts.project`; `kind` = `brand` là trang của {{BRAND_NAME}}.
-  - **Mẫu chữ ngắn** (`quiz-lang`, `checklist`, `mistake`; từ chủ đề của website `facts.site_topic` hoặc từ ý tưởng của brand): chỉ dùng câu hỏi, mục, ý có trong `facts` (và `facts.knowledge` nếu có), không bịa số liệu, điểm số hay cam kết kết quả. Không có ảnh (`image` luôn `null`). Tổng lời thoại có thể chỉ **40–130 từ**.
-    - `quiz-lang` (câu hỏi trắc nghiệm `facts.question`): thêm khối `quiz_lang` ở cấp gốc: `stem`, `options` (2–4), `answer` **chép nguyên văn** từ `facts.question`; `explanation` là giải thích ≤ 20 từ theo ý `facts.question.explanation`. Cảnh giữa đúng 2 cảnh liền nhau: `question` (`title` ngắn như "Chọn đáp án đúng", lời thoại đọc đề và các phương án rồi rủ chọn, thêm `"hold": 3`, không nói đáp án) → `reveal` (`title` "Đáp án: *…*", lời thoại nói đáp án và giải thích).
-    - `checklist` (`facts.checklist`, hoặc `facts.units` / `facts.grammar` của website): 2–4 cảnh `point` có `index`, `title` mỗi cảnh chứa nguyên văn một mục trong `facts`, lời thoại nói vì sao cần làm / cần kiểm tra mục đó.
-    - `mistake`: 1–2 cặp cảnh `wrong` (cách hiểu / làm sai hay gặp) → `right` (cách đúng). Từ website: lấy ý sai từ `facts.question.explanation`, `right` phải nêu đúng `facts.question.answer`. Từ ý tưởng của brand: `wrong` theo `facts.mistake.wrong`, `right` theo `facts.mistake.right`.
-    - Hook nêu tình huống người học hay gặp; CTA mời luyện tập thêm ở link (`cta.url`).
+- Giữa: 2–4 cảnh theo mục **Hướng dẫn mẫu** ở cuối (chỉ có mẫu `template` của brief).
 - Cảnh cuối `cta`: lời kêu gọi nhẹ nhàng, dẫn về {{BRAND_HOST}}. `title` lấy ý từ `allowed_claims`.
-- Tổng lời thoại (`voiceover`) **55–130 từ**.
+- Tổng lời thoại (`voiceover`) **55–130 từ** (mẫu chữ ngắn được 40–130 từ, xem Hướng dẫn mẫu).
 - `title` là chữ to trên màn hình (≤ 80 ký tự, tốt nhất ≤ 6–8 từ). **Đánh dấu đúng 1 cụm từ khóa bằng dấu sao**, vd `"Chậm một giây là *mất khách*"`: cụm đó sẽ tô màu nhấn của brand. Dấu `*` chỉ dùng trong `title`, luôn đi theo cặp.
 - `body` là một dòng phụ ngắn (không bắt buộc), không có dấu `*`.
 - `voiceover` viết để đọc thành tiếng: viết "{{CTA_SPOKEN}}" thay cho "{{BRAND_HOST}}", viết số bằng chữ khi tự nhiên hơn ("hai phút"). Không có dấu `*`.
-- `image`: chỉ dùng đúng URL có trong `brief.images` (hoặc `null`). Mẫu `project-showcase` phải có ít nhất 1 cảnh có ảnh dự án.
+- `image`: chỉ dùng đúng URL có trong `brief.images` (hoặc `null`).
+
+## Đọc song ngữ (chỉ khi brief có `category.foreign_language`)
+
+- Trong `voiceover`, mọi chữ ngoại ngữ (từ, cụm, câu ví dụ, đáp án) đặt trong `[[` `]]` để đọc bằng giọng bản xứ, vd `"Từ hôm nay là [[resilient]], nghĩa là kiên cường."`. Phần tiếng Việt để ngoài.
+- `[[` và `]]` luôn đi cặp, không lồng nhau, không dùng trong `title` / `body` (chữ trên màn hình viết bình thường).
+- Brief không có `category.foreign_language` thì **không** dùng `[[ ]]`.
 
 ## SEO (tìm kiếm trên YouTube, TikTok, Facebook)
 

@@ -149,8 +149,9 @@ async function main() {
 
     // 2. Giọng đọc + mốc thời gian từng từ
     // Giọng theo brand.voices; mẫu nhiều nhân vật (chat-skit) đọc giọng theo speaker của từng cảnh
-    const { voice, voices } = sceneVoices(script, brand);
-    writeFileSync(join(work, 'tts-input.json'), JSON.stringify({ voice, rate: args.rate, scenes: script.scenes.map((s) => plain(s.voiceover)), voices }));
+    // Cảnh song ngữ ([[…]]) gửi kèm segments: tts.py đọc từng đoạn bằng giọng riêng rồi nối lại
+    const { voice, voices, segments } = sceneVoices(script, brand);
+    writeFileSync(join(work, 'tts-input.json'), JSON.stringify({ voice, rate: args.rate, scenes: script.scenes.map((s) => plain(s.voiceover)), voices, segments }));
     await run(process.env.PYTHON ?? 'python3', [join(ROOT, 'scripts', 'tts.py'), '--input', join(work, 'tts-input.json'), '--out-dir', work], { maxBuffer: 1 << 24 });
     const tts = JSON.parse(readFileSync(join(work, 'tts.json'), 'utf8'));
 

@@ -1,0 +1,83 @@
+{
+  "video_id": 0,
+  "template": "dialogue",
+  "voice": "vi-VN-HoaiMyNeural",
+  "brand": {
+    "name": "Brand Mẫu",
+    "host": "example.com",
+    "cta_label": "example.com",
+    "colors": {
+      "primary": "#1E293B",
+      "accent": "#4F46E5",
+      "background": "#0F172A",
+      "text": "#FFFFFF"
+    },
+    "font": "Be Vietnam Pro",
+    "logo_url": null,
+    "voices": {
+      "host": "vi-VN-HoaiMyNeural",
+      "khach": "vi-VN-NamMinhNeural",
+      "foreign": "en-US-JennyNeural",
+      "foreign_2": "en-US-GuyNeural"
+    },
+    "hashtags": [
+      "#BrandMau"
+    ]
+  },
+  "persona": {
+    "key": "worker",
+    "label": "Người đi làm",
+    "tone": "Gần gũi, thực tế, khích lệ."
+  },
+  "facts": {
+    "dialogue": {
+      "lines": [
+        {
+          "speaker": "a",
+          "en": "How was your day?",
+          "vi": "Hôm nay của bạn thế nào?"
+        },
+        {
+          "speaker": "b",
+          "en": "Pretty good, thanks! A bit busy.",
+          "vi": "Khá ổn, cảm ơn! Hơi bận chút."
+        },
+        {
+          "speaker": "a",
+          "en": "Want to grab a coffee?",
+          "vi": "Đi uống cà phê không?"
+        },
+        {
+          "speaker": "b",
+          "en": "Sure, I'd love to!",
+          "vi": "Được chứ, mình rất thích!"
+        }
+      ],
+      "takeaway": "grab a coffee: đi uống cà phê (thân mật)"
+    }
+  },
+  "images": [],
+  "allowed_claims": [],
+  "cta": {
+    "label": "example.com",
+    "url": "https://example.com/luyen-tap"
+  },
+  "seo": {
+    "keywords": [
+      "giao tiếp tiếng anh"
+    ]
+  },
+  "script": null,
+  "no_ai_cover": true,
+  "category": {
+    "key": "language_learning",
+    "label": "Giáo dục – học ngoại ngữ",
+    "guide": [
+      "Mỗi video dạy MỘT điều dùng được ngay."
+    ],
+    "hook_examples": [
+      "Bạn có đang nói sai câu này không?"
+    ],
+    "foreign_language": "en"
+  }
+}

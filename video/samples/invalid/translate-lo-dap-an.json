@@ -1,0 +1,107 @@
+{
+  "brief": {
+    "video_id": 0,
+    "template": "translate",
+    "voice": "vi-VN-HoaiMyNeural",
+    "brand": {
+      "name": "Brand Mẫu",
+      "host": "example.com",
+      "cta_label": "example.com",
+      "colors": {
+        "primary": "#1E293B",
+        "accent": "#4F46E5",
+        "background": "#0F172A",
+        "text": "#FFFFFF"
+      },
+      "font": "Be Vietnam Pro",
+      "logo_url": null,
+      "voices": {
+        "host": "vi-VN-HoaiMyNeural",
+        "khach": "vi-VN-NamMinhNeural",
+        "foreign": "en-US-JennyNeural",
+        "foreign_2": "en-US-GuyNeural"
+      },
+      "hashtags": [
+        "#BrandMau"
+      ]
+    },
+    "persona": {
+      "key": "worker",
+      "label": "Người đi làm",
+      "tone": "Gần gũi, thực tế, khích lệ."
+    },
+    "facts": {
+      "translate": {
+        "vi": "Tôi đang bận, lát nữa tôi gọi lại cho bạn nhé.",
+        "en": "I'm busy right now. I'll call you back later.",
+        "note": "call someone back: gọi lại cho ai đó."
+      }
+    },
+    "images": [],
+    "allowed_claims": [],
+    "cta": {
+      "label": "example.com",
+      "url": "https://example.com/luyen-tap"
+    },
+    "seo": {
+      "keywords": [
+        "dịch câu tiếng anh"
+      ]
+    },
+    "script": null,
+    "no_ai_cover": true,
+    "category": {
+      "key": "language_learning",
+      "label": "Giáo dục – học ngoại ngữ",
+      "guide": [
+        "Mỗi video dạy MỘT điều dùng được ngay."
+      ],
+      "hook_examples": [
+        "Bạn có đang nói sai câu này không?"
+      ],
+      "foreign_language": "en"
+    }
+  },
+  "script": {
+    "template": "translate",
+    "voice": "vi-VN-HoaiMyNeural",
+    "keyword": "dịch câu tiếng anh",
+    "translate": {
+      "vi": "Tôi đang bận, lát nữa tôi gọi lại cho bạn nhé.",
+      "en": "I'm busy right now. I'll call you back later.",
+      "note": "call someone back: gọi lại cho ai đó."
+    },
+    "scenes": [
+      {
+        "type": "hook",
+        "title": "Thử dịch *trong 3 giây*",
+        "voiceover": "Thử dịch câu tiếng anh này trong ba giây nhé, câu dùng mỗi ngày đấy!"
+      },
+      {
+        "type": "ask",
+        "title": "Dịch câu *này* nhé",
+        "voiceover": "Tôi đang bận, lát nữa tôi gọi lại cho bạn nhé. Bạn dịch thử đi! Gợi ý: I'm busy right now. I'll call you back later.",
+        "hold": 3
+      },
+      {
+        "type": "solution",
+        "title": "Đáp án *call back*",
+        "voiceover": "Đáp án: [[I'm busy right now. I'll call you back later.]] Nhớ cụm [[call you back]] nhé."
+      },
+      {
+        "type": "cta",
+        "title": "Bạn dịch *đúng không*?",
+        "voiceover": "Bạn dịch đúng không? Vào example chấm com luyện thêm câu khác nhé!"
+      }
+    ],
+    "caption": "Dịch câu tiếng anh: \"Tôi đang bận, lát nữa tôi gọi lại\". Bạn dịch thế nào?",
+    "hashtags": [
+      "#DichCauTiengAnh",
+      "#TiengAnh",
+      "#BrandMau"
+    ],
+    "youtube_title": "Dịch câu tiếng anh trong 3 giây #Shorts",
+    "youtube_description": "Dịch câu tiếng anh dùng mỗi ngày: call you back. https://example.com/luyen-tap"
+  },
+  "expect": "không được lộ câu đáp án"
+}

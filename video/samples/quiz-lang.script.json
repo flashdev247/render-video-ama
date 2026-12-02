@@ -11,7 +11,11 @@
       "gone"
     ],
     "answer": "goes",
-    "explanation": "She là ngôi thứ ba số ít nên động từ thêm es."
+    "explanation": "She là ngôi thứ ba số ít nên động từ thêm es.",
+    "trap": {
+      "option": "go",
+      "why": "Go chỉ dùng với I, you, we, they."
+    }
   },
   "scenes": [
     {
@@ -28,7 +32,7 @@
     {
       "type": "reveal",
       "title": "Đáp án: *goes*",
-      "voiceover": "Đáp án là goes! She là ngôi thứ ba số ít nên động từ phải thêm es."
+      "voiceover": "Đáp án là goes! She là ngôi thứ ba số ít nên động từ thêm es. Go thì dùng với I, you, we, they."
     },
     {
       "type": "cta",

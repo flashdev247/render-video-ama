@@ -1,0 +1,58 @@
+{
+  "template": "dialogue",
+  "voice": "vi-VN-HoaiMyNeural",
+  "keyword": "giao tiếp tiếng anh",
+  "scenes": [
+    {
+      "type": "hook",
+      "title": "Hỏi thăm *cuối ngày*",
+      "voiceover": "Giao tiếp tiếng anh cuối ngày với đồng nghiệp, nghe thử đoạn này nhé!"
+    },
+    {
+      "type": "line",
+      "speaker": "a",
+      "title": "How was your day?",
+      "body": "Hôm nay của bạn thế nào?",
+      "voiceover": "[[How was your day?]]"
+    },
+    {
+      "type": "line",
+      "speaker": "b",
+      "title": "Pretty good, thanks! A bit busy.",
+      "body": "Khá ổn, cảm ơn! Hơi bận chút.",
+      "voiceover": "[[Pretty good, thanks! A bit busy.]]"
+    },
+    {
+      "type": "line",
+      "speaker": "a",
+      "title": "Want to *grab a coffee*?",
+      "body": "Đi uống cà phê không?",
+      "voiceover": "[[Want to grab a coffee?]]"
+    },
+    {
+      "type": "line",
+      "speaker": "b",
+      "title": "Sure, I'd love to!",
+      "body": "Được chứ, mình rất thích!",
+      "voiceover": "[[Sure, I'd love to!]]"
+    },
+    {
+      "type": "point",
+      "title": "Nhớ cụm *grab a coffee*",
+      "voiceover": "Cụm [[grab a coffee]] nghĩa là đi uống cà phê, dùng khi rủ bạn bè, đồng nghiệp rất tự nhiên."
+    },
+    {
+      "type": "cta",
+      "title": "Luyện nói *mỗi ngày*",
+      "voiceover": "Lưu lại để dùng nhé, vào example chấm com luyện thêm hội thoại!"
+    }
+  ],
+  "caption": "Giao tiếp tiếng anh: hỏi thăm và rủ đồng nghiệp đi cà phê. Bạn hay rủ thế nào?",
+  "hashtags": [
+    "#GiaoTiepTiengAnh",
+    "#TiengAnh",
+    "#BrandMau"
+  ],
+  "youtube_title": "Giao tiếp tiếng anh: rủ đi cà phê #Shorts",
+  "youtube_description": "Giao tiếp tiếng anh cuối ngày: grab a coffee. https://example.com/luyen-tap"
+}

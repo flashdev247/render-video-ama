@@ -35,7 +35,7 @@ export function words(text, cls = 'w') {
 }
 
 /** Bỏ dấu * đánh dấu từ khóa (dùng cho giọng đọc, phụ đề). */
-export const plain = (text) => String(text ?? '').replaceAll('*', '');
+export const plain = (text) => String(text ?? '').replace(/\[\[|\]\]/g, '').replaceAll('*', '');
 
 export const CSS = `
 * { margin: 0; padding: 0; box-sizing: border-box; }

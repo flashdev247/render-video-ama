@@ -1,0 +1,63 @@
+{
+  "video_id": 0,
+  "template": "translate",
+  "voice": "vi-VN-HoaiMyNeural",
+  "brand": {
+    "name": "Brand Mẫu",
+    "host": "example.com",
+    "cta_label": "example.com",
+    "colors": {
+      "primary": "#1E293B",
+      "accent": "#4F46E5",
+      "background": "#0F172A",
+      "text": "#FFFFFF"
+    },
+    "font": "Be Vietnam Pro",
+    "logo_url": null,
+    "voices": {
+      "host": "vi-VN-HoaiMyNeural",
+      "khach": "vi-VN-NamMinhNeural",
+      "foreign": "en-US-JennyNeural",
+      "foreign_2": "en-US-GuyNeural"
+    },
+    "hashtags": [
+      "#BrandMau"
+    ]
+  },
+  "persona": {
+    "key": "worker",
+    "label": "Người đi làm",
+    "tone": "Gần gũi, thực tế, khích lệ."
+  },
+  "facts": {
+    "translate": {
+      "vi": "Tôi đang bận, lát nữa tôi gọi lại cho bạn nhé.",
+      "en": "I'm busy right now. I'll call you back later.",
+      "note": "call someone back: gọi lại cho ai đó."
+    }
+  },
+  "images": [],
+  "allowed_claims": [],
+  "cta": {
+    "label": "example.com",
+    "url": "https://example.com/luyen-tap"
+  },
+  "seo": {
+    "keywords": [
+      "dịch câu tiếng anh"
+    ]
+  },
+  "script": null,
+  "no_ai_cover": true,
+  "category": {
+    "key": "language_learning",
+    "label": "Giáo dục – học ngoại ngữ",
+    "guide": [
+      "Mỗi video dạy MỘT điều dùng được ngay."
+    ],
+    "hook_examples": [
+      "Bạn có đang nói sai câu này không?"
+    ],
+    "foreign_language": "en"
+  }
+}

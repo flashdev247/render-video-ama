@@ -51,7 +51,13 @@ gửi video về.
 
 ## Cập nhật bộ render
 
-Repo tạo từ mẫu không tự nhận bản mới. Khi app báo cần cập nhật bộ render (hoặc video lỗi vì mẫu cũ):
+Repo tạo từ mẫu không tự nhận bản mới. Phiên bản bộ render nằm ở file `video/VERSION`: app đọc file này và báo **Cần cập
+nhật bộ render** khi brand cần tính năng mới hơn (vd video từ vựng / thử dịch / hội thoại, đọc giọng ngoại ngữ cần bản 2; video phát âm, câu đố giải thích bẫy cần bản 3).
+Cách nhanh nhất: bấm **Cập nhật bộ render** trong app (Cài đặt › Render video). App tự đẩy bản mới vào repo của bạn; token cần
+quyền **Contents: Read and write** và **Workflows: Read and write** (sửa token trên GitHub › Fine-grained tokens › Edit). Có
+quyền ghi thì app còn tự cập nhật mỗi đêm khi có bản mới.
+
+Hoặc cập nhật tay khi app báo cần cập nhật (hoặc video lỗi vì mẫu cũ):
 
 1. Mở repo mẫu, tải bản mới của thư mục `video/` và file `.github/workflows/render-video.yml`.
 2. Thay vào repo của bạn (kéo thả trên GitHub: **Add file** › **Upload files**), commit lên nhánh `main`.

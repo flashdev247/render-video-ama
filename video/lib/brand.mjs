@@ -23,7 +23,13 @@ export const DEFAULT_COLORS = Object.freeze({
 export const DEFAULT_FONT = 'Be Vietnam Pro';
 
 /** Giọng edge-tts mặc định: người dẫn (host) giọng nữ, khách giọng nam. */
-export const DEFAULT_VOICES = Object.freeze({ host: 'vi-VN-HoaiMyNeural', khach: 'vi-VN-NamMinhNeural' });
+// foreign / foreign_2: giọng đọc đoạn ngoại ngữ [[…]] (foreign_2 cho nhân vật thứ hai của mẫu dialogue)
+export const DEFAULT_VOICES = Object.freeze({
+    host: 'vi-VN-HoaiMyNeural',
+    khach: 'vi-VN-NamMinhNeural',
+    foreign: 'en-US-JennyNeural',
+    foreign_2: 'en-US-GuyNeural',
+});
 
 
 /** Kịch bản cũ dùng speaker "tia": coi là alias của "host" (người dẫn đại diện brand). */
@@ -111,7 +117,7 @@ const str = (v, max = 120) => (typeof v === 'string' && v.trim() ? v.trim().slic
 /**
  * Chuẩn hóa khối brand của brief. Không bao giờ ném lỗi: dữ liệu sai bị thay bằng mặc định.
  * @returns {{name: string, host: string|null, ctaLabel: string|null, colors: object, font: object, logoUrl: string|null,
- *            voices: {host: string, khach: string}, narrator: string|null, hashtags: string[]}}
+ *            voices: {host: string, khach: string, foreign: string, foreign_2: string}, narrator: string|null, hashtags: string[]}}
  */
 export function resolveBrand(brief) {
     const b = brief?.brand && typeof brief.brand === 'object' ? brief.brand : {};
@@ -127,7 +133,7 @@ export function resolveBrand(brief) {
         colors,
         font: resolveFont(str(b.font, 60)),
         logoUrl: str(b.logo_url, 2000),
-        voices: { host: voice('host'), khach: voice('khach') },
+        voices: { host: voice('host'), khach: voice('khach'), foreign: voice('foreign'), foreign_2: voice('foreign_2') },
         // Giọng người dẫn brand chọn rõ ràng: đọc mọi cảnh (thay script.voice); null = dùng script.voice
         narrator: VOICE.test(String(v.host ?? '')) ? v.host : null,
         hashtags: Array.isArray(b.hashtags) ? b.hashtags.filter((h) => typeof h === 'string' && /^#[A-Za-z0-9_]{2,40}$/.test(h)) : [],

@@ -1,0 +1,79 @@
+{
+  "video_id": 0,
+  "template": "vocab",
+  "voice": "vi-VN-HoaiMyNeural",
+  "brand": {
+    "name": "Brand Mẫu",
+    "host": "example.com",
+    "cta_label": "example.com",
+    "colors": {
+      "primary": "#1E293B",
+      "accent": "#4F46E5",
+      "background": "#0F172A",
+      "text": "#FFFFFF"
+    },
+    "font": "Be Vietnam Pro",
+    "logo_url": null,
+    "voices": {
+      "host": "vi-VN-HoaiMyNeural",
+      "khach": "vi-VN-NamMinhNeural",
+      "foreign": "en-US-JennyNeural",
+      "foreign_2": "en-US-GuyNeural"
+    },
+    "hashtags": [
+      "#BrandMau"
+    ]
+  },
+  "persona": {
+    "key": "worker",
+    "label": "Người đi làm",
+    "tone": "Gần gũi, thực tế, khích lệ."
+  },
+  "facts": {
+    "trend": {
+      "title": "3 từ thay cho \"very good\" khi khen đồng nghiệp"
+    },
+    "vocab": {
+      "words": [
+        {
+          "word": "impressive",
+          "ipa": "/ɪmˈpres.ɪv/",
+          "meaning": "ấn tượng",
+          "example_en": "Your presentation was impressive.",
+          "example_vi": "Bài thuyết trình của bạn thật ấn tượng."
+        },
+        {
+          "word": "outstanding",
+          "ipa": "/ˌaʊtˈstæn.dɪŋ/",
+          "meaning": "xuất sắc",
+          "example_en": "That was an outstanding job.",
+          "example_vi": "Đó là một công việc xuất sắc."
+        }
+      ]
+    }
+  },
+  "images": [],
+  "allowed_claims": [],
+  "cta": {
+    "label": "example.com",
+    "url": "https://example.com/luyen-tap"
+  },
+  "seo": {
+    "keywords": [
+      "từ vựng tiếng anh công sở"
+    ]
+  },
+  "script": null,
+  "no_ai_cover": true,
+  "category": {
+    "key": "language_learning",
+    "label": "Giáo dục – học ngoại ngữ",
+    "guide": [
+      "Mỗi video dạy MỘT điều dùng được ngay."
+    ],
+    "hook_examples": [
+      "Bạn có đang nói sai câu này không?"
+    ],
+    "foreign_language": "en"
+  }
+}

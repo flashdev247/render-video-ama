@@ -7,7 +7,7 @@ import { resolveBrand } from '../lib/brand.mjs';
 import { compose } from '../lib/compose.mjs';
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../samples/${p}`, import.meta.url), 'utf8'));
-const NAMES = ['tips', 'project-showcase', 'review-quote', 'before-after', 'myth-fact', 'web-build', 'quiz-ab', 'chat-skit', 'site-tour', 'quiz-lang', 'checklist', 'mistake'];
+const NAMES = ['tips', 'project-showcase', 'review-quote', 'before-after', 'myth-fact', 'web-build', 'quiz-ab', 'chat-skit', 'site-tour', 'quiz-lang', 'checklist', 'mistake', 'vocab', 'translate', 'dialogue', 'pronounce'];
 // Màu thương hiệu bản gốc (cam, xanh navy, navy đậm) viết dạng RGB để chính file test không chứa mã màu cũ
 const OLD_RGB = [[249, 115, 22], [11, 31, 58], [7, 20, 39]];
 const hex = (rgb) => `#${rgb.map((n) => n.toString(16).padStart(2, '0')).join('')}`;
@@ -17,7 +17,8 @@ const OLD = new RegExp(OLD_RGB.flatMap((c) => [hex(c), c.join(',\\s*')]).join('|
 function fakeTimings(script) {
     let cursor = 0;
     return script.scenes.map((s, index) => {
-        const words = s.voiceover.split(/\s+/u).map((w, i) => ({ t: i * 0.3, d: 0.25, w }));
+        // Giọng đọc thật (edge-tts) không trả dấu [[ ]] của lời thoại song ngữ
+        const words = s.voiceover.replace(/\[\[|\]\]/g, '').split(/\s+/u).map((w, i) => ({ t: i * 0.3, d: 0.25, w }));
         const voice = words.length * 0.3;
         const dur = Math.max(2.4, 0.3 + voice + 0.45 + (s.hold ?? 0));
         const t = { index, start: cursor, dur, voice, voiceAt: 0.3, words };
@@ -109,4 +110,39 @@ test('quiz-lang: hiện đủ phương án, cảnh đáp án tô xanh đúng ph�
     const { html } = await build('quiz-lang');
     for (const option of ['go', 'goes', 'going', 'gone']) assert.match(html, new RegExp(`<span>${option}</span>`));
     assert.match(html, /class="ql-opt o1 good /);
+});
+
+test('vocab: mỗi cảnh word một thẻ từ theo thứ tự, phụ đề không còn dấu [[ ]]', async () => {
+    const { html } = await build('vocab');
+    assert.match(html, /<div class="vc-word">impressive<\/div>[\s\S]*<div class="vc-word">outstanding<\/div>/);
+    assert.match(html, /<div class="vc-no">1\/2<\/div>/);
+    assert.match(html, /Your presentation was impressive\./);
+    assert.doesNotMatch(html, /\[\[|\]\]/);
+});
+
+test('translate: cảnh ask không lộ đáp án, cảnh solution hiện câu đáp án', async () => {
+    const { html } = await build('translate');
+    const ask = html.match(/<div class="scene ask"[\s\S]*?<\/div>\n {2}<\/div>/)[0];
+    assert.match(ask, /DỊCH SANG TIẾNG ANH/);
+    assert.doesNotMatch(ask, /call you back/);
+    assert.match(html, /<div class="tr-en">I&#39;m busy right now\. I&#39;ll call you back later\.<\/div>|<div class="tr-en">I'm busy right now\. I'll call you back later\.<\/div>/);
+});
+
+test('dialogue: câu cũ giữ trong khung, nhân vật A / B hai phía', async () => {
+    const { html } = await build('dialogue');
+    assert.match(html, /class="ln-row from-a new"/);
+    assert.match(html, /class="ln-row from-b new"/);
+    assert.match(html, /Hôm nay của bạn thế nào\?/);
+});
+
+test('quiz-lang: cảnh đáp án nêu vì sao phương án dễ nhầm sai', async () => {
+    const { html } = await build('quiz-lang');
+    assert.match(html, /class="ql-opt o0 {2}bad trap"/);
+    assert.match(html, /<div class="ql-trap">✗ A\. go: Go chỉ dùng với I, you, we, they\.<\/div>/);
+});
+
+test('pronounce: mỗi cảnh sound một thẻ từ có phiên âm và nhãn âm đang luyện', async () => {
+    const { html } = await build('pronounce');
+    assert.match(html, /<div class="pr-focus">Âm cuối \/l\/<\/div>/);
+    assert.match(html, /<div class="pr-word">school<\/div>[\s\S]*<div class="pr-ipa">\/skuːl\/<\/div>[\s\S]*<div class="pr-word">feel<\/div>/);
 });

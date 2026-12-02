@@ -3,6 +3,7 @@
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initial, speakerOf, theme as makeTheme } from './brand.mjs';
+import { hasMarks, segments } from './bilingual.mjs';
 import { captions, chrome, documentHtml, transitions } from '../templates/base.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -20,15 +21,24 @@ export function loadTemplate(name) {
     return import(join(ROOT, 'templates', `${name}.mjs`));
 }
 
+/** Nhân vật mẫu dialogue: a đọc giọng foreign, b đọc foreign_2. */
+const DIALOGUE_VOICE = { a: 'foreign', b: 'foreign_2' };
+
 /**
  * Giọng đọc từng cảnh cho scripts/tts.py: cảnh "msg" theo speaker (host / khach, "tia" = host) lấy brand.voices;
  * cảnh khác null (= giọng chính). Giọng chính = brand.voices.host nếu brand chọn rõ, không thì script.voice.
+ * segments: cảnh có đoạn [[…]] (song ngữ) tách thành [{ text, voice }] (đoạn ngoại ngữ đọc brand.voices.foreign, nhân vật b
+ * của mẫu dialogue đọc foreign_2); cảnh không có [[ ]] là null (tts.py đọc nguyên chuỗi như cũ).
  */
 export function sceneVoices(script, brand) {
-    return {
-        voice: brand.narrator ?? script.voice,
-        voices: script.scenes.map((s) => (s.speaker ? brand.voices[speakerOf(s.speaker)] ?? null : null)),
+    const voice = brand.narrator ?? script.voice;
+    const voices = script.scenes.map((s) => (s.speaker && !DIALOGUE_VOICE[s.speaker] ? brand.voices[speakerOf(s.speaker)] ?? null : null));
+    const segmentsOf = (s, i) => {
+        if (!hasMarks(s.voiceover)) return null;
+        const foreign = brand.voices[DIALOGUE_VOICE[s.speaker] ?? 'foreign'];
+        return segments(s.voiceover).map((seg) => ({ text: seg.text, voice: seg.foreign ? foreign : voices[i] ?? voice }));
     };
+    return { voice, voices, segments: script.scenes.map(segmentsOf) };
 }
 
 /**

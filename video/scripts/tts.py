@@ -5,6 +5,8 @@ python3 scripts/tts.py --input tts-input.json --out-dir work/
 
 tts-input.json: {"voice": "vi-VN-HoaiMyNeural", "rate": "+8%", "scenes": ["lời cảnh 1", ...], "voices": [null, "vi-VN-NamMinhNeural", ...]}
 ("voices" không bắt buộc: giọng riêng từng cảnh, vd tiểu phẩm 2 người; null = dùng "voice")
+("segments" không bắt buộc: cảnh song ngữ là [{"text": "…", "voice": "en-US-JennyNeural"}, …] (đọc từng đoạn bằng giọng
+ riêng rồi nối lại, mốc thời gian các từ dời theo đoạn trước); null = đọc nguyên chuỗi của "scenes")
 Kết quả: work/voice-{i}.mp3 và work/tts.json:
   {"scenes": [{"file": "voice-0.mp3", "words": [{"t": 0.1, "d": 0.25, "w": "Ba"}, ...]}]}
 
@@ -82,6 +84,36 @@ def tighten(mp3_path: Path, words: list[dict]) -> list[dict]:
     return [{**w, "t": round(shift(w["t"]), 3)} for w in words]
 
 
+def duration(path: Path) -> float:
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(path)],
+        capture_output=True, text=True, check=True,
+    ).stdout.strip()
+    return float(out or 0)
+
+
+async def synthesize_segments(segments: list[dict], rate: str, mp3_path: Path) -> list[dict]:
+    """Đọc từng đoạn (giọng riêng), nối thành một file; mốc từ của đoạn sau cộng độ dài các đoạn trước."""
+    words: list[dict] = []
+    parts: list[Path] = []
+    offset = 0.0
+    for k, seg in enumerate(segments):
+        part = mp3_path.with_name(f"{mp3_path.stem}-{k}.mp3")
+        seg_words = await synthesize(seg["text"], seg["voice"], rate, part)
+        words.extend({**w, "t": round(w["t"] + offset, 3)} for w in seg_words)
+        offset += duration(part)
+        parts.append(part)
+    if len(parts) == 1:
+        parts[0].replace(mp3_path)
+        return words
+    inputs = [arg for part in parts for arg in ("-i", str(part))]
+    concat = "".join(f"[{i}:a]" for i in range(len(parts))) + f"concat=n={len(parts)}:v=0:a=1[out]"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", concat, "-map", "[out]", str(mp3_path)], check=True)
+    for part in parts:
+        part.unlink(missing_ok=True)
+    return words
+
+
 async def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True)
@@ -98,7 +130,11 @@ async def main() -> None:
         for attempt in range(1, RETRIES + 1):
             try:
                 voice = (data.get("voices") or [None] * len(data["scenes"]))[i] or data["voice"]
-                words = await synthesize(text, voice, data.get("rate", "+0%"), mp3_path)
+                segments = (data.get("segments") or [None] * len(data["scenes"]))[i]
+                if segments:
+                    words = await synthesize_segments(segments, data.get("rate", "+0%"), mp3_path)
+                else:
+                    words = await synthesize(text, voice, data.get("rate", "+0%"), mp3_path)
                 break
             except Exception as exc:  # mạng chập chờn: thử lại
                 print(f"TTS cảnh {i + 1} lỗi lần {attempt}: {exc}", file=sys.stderr)

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
 import { speakerOf } from './brand.mjs';
+import { bilingualError, hasMarks, segments, stripMarks } from './bilingual.mjs';
 
 const schemaPath = fileURLToPath(new URL('../schema/script.schema.json', import.meta.url));
 const schema = JSON.parse(readFileSync(schemaPath, 'utf8'));
@@ -14,7 +15,7 @@ const validateSchema = new Ajv({ allErrors: true }).compile(schema);
 export const MIN_WORDS = 55;
 export const MAX_WORDS = 130;
 // Mẫu học ngắn (chủ đề ưu tiên của website): câu hỏi / danh sách ôn / lỗi sai ngắn hơn
-export const MIN_WORDS_BY_TEMPLATE = { 'quiz-lang': 40, checklist: 40, mistake: 40 };
+export const MIN_WORDS_BY_TEMPLATE = { 'quiz-lang': 40, checklist: 40, mistake: 40, vocab: 40, translate: 40, dialogue: 40, pronounce: 40 };
 // Mẫu quiz-lang: giải thích đáp án tối đa bấy nhiêu từ
 export const MAX_EXPLANATION_WORDS = 20;
 
@@ -26,8 +27,8 @@ export function wordCount(text) {
     return String(text).trim().split(/\s+/u).filter(Boolean).length;
 }
 
-/** Bỏ dấu * đánh dấu từ khóa trong title trước khi kiểm tra nội dung. */
-const plain = (text) => String(text ?? '').replaceAll('*', '');
+/** Bỏ dấu * đánh dấu từ khóa trong title và dấu [[ ]] của lời thoại song ngữ trước khi kiểm tra nội dung. */
+const plain = (text) => stripMarks(text).replaceAll('*', '');
 
 const lower = (text) => normalize(text).toLocaleLowerCase('vi');
 
@@ -66,7 +67,7 @@ export function validateScript(script, brief = null) {
         errors.push('Mẫu "project-showcase" cần ít nhất 1 cảnh có ảnh dự án.');
     }
     // Loại cảnh riêng của từng mẫu
-    const ONLY = { before: 'before-after', after: 'before-after', myth: 'myth-fact', fact: 'myth-fact', build: 'web-build', choice: 'quiz-ab', answer: 'quiz-ab', msg: 'chat-skit', tour: 'site-tour', question: 'quiz-lang', reveal: 'quiz-lang', wrong: 'mistake', right: 'mistake' };
+    const ONLY = { before: 'before-after', after: 'before-after', myth: 'myth-fact', fact: 'myth-fact', build: 'web-build', choice: 'quiz-ab', answer: 'quiz-ab', msg: 'chat-skit', tour: 'site-tour', question: 'quiz-lang', reveal: 'quiz-lang', wrong: 'mistake', right: 'mistake', word: 'vocab', ask: 'translate', solution: 'translate', line: 'dialogue', sound: 'pronounce' };
     for (const [type, template] of Object.entries(ONLY)) {
         if (script.template !== template && scenes.some((s) => s.type === type)) errors.push(`Chỉ mẫu "${template}" mới có cảnh "${type}".`);
     }
@@ -96,7 +97,7 @@ export function validateScript(script, brief = null) {
         else if (order.some((n, i) => i > 0 && n <= order[i - 1])) errors.push('Các cảnh "build" phải dựng các phần theo thứ tự tăng dần.');
     }
     if (scenes.some((s) => s.section !== undefined && s.type !== 'build')) errors.push('Chỉ cảnh "build" mới có "section".');
-    if (scenes.some((s) => s.hold !== undefined && !['choice', 'question'].includes(s.type))) errors.push('Chỉ cảnh "choice" hoặc "question" mới có "hold".');
+    if (scenes.some((s) => s.hold !== undefined && !['choice', 'question', 'ask'].includes(s.type))) errors.push('Chỉ cảnh "choice", "question" hoặc "ask" mới có "hold".');
     if (script.template === 'quiz-ab') {
         if (!script.quiz) errors.push('Mẫu "quiz-ab" cần "quiz" (mockup, chú thích A/B, đáp án).');
         const choices = scenes.map((s, i) => [s, i]).filter(([s]) => s.type === 'choice');
@@ -112,6 +113,10 @@ export function validateScript(script, brief = null) {
         else {
             if (!q.options.includes(q.answer)) errors.push('quiz_lang.answer phải là một phương án trong quiz_lang.options.');
             if (wordCount(q.explanation) > MAX_EXPLANATION_WORDS) errors.push(`quiz_lang.explanation tối đa ${MAX_EXPLANATION_WORDS} từ.`);
+            if (q.trap) {
+                if (!q.options.includes(q.trap.option) || q.trap.option === q.answer) errors.push('quiz_lang.trap.option phải là một phương án sai trong quiz_lang.options.');
+                if (wordCount(q.trap.why) > MAX_EXPLANATION_WORDS) errors.push(`quiz_lang.trap.why tối đa ${MAX_EXPLANATION_WORDS} từ.`);
+            }
         }
         const questions = scenes.map((s, i) => [s, i]).filter(([s]) => s.type === 'question');
         if (questions.length !== 1 || scenes.filter((s) => s.type === 'reveal').length !== 1) errors.push('Mẫu "quiz-lang" cần đúng 1 cảnh "question" và 1 cảnh "reveal".');
@@ -129,7 +134,13 @@ export function validateScript(script, brief = null) {
         if (wrongs.some(([, i]) => scenes[i + 1]?.type !== 'right')) errors.push('Mỗi cảnh "wrong" phải có cảnh "right" ngay sau.');
     }
 
-    if (scenes.some((s) => (s.speaker !== undefined) !== (s.type === 'msg'))) errors.push('Cảnh "msg" cần "speaker" (host | khach), cảnh khác không có "speaker".');
+    errors.push(...languageRules(script));
+
+    if (scenes.some((s) => (s.speaker !== undefined) !== ['msg', 'line'].includes(s.type))) errors.push('Cảnh "msg" cần "speaker" (host | khach), cảnh "line" cần "speaker" (a | b), cảnh khác không có "speaker".');
+    scenes.forEach((s, i) => {
+        if (s.type === 'msg' && ['a', 'b'].includes(s.speaker)) errors.push(`Cảnh ${i + 1}: cảnh "msg" chỉ có speaker host | khach.`);
+        if (s.type === 'line' && s.speaker !== undefined && !['a', 'b'].includes(s.speaker)) errors.push(`Cảnh ${i + 1}: cảnh "line" chỉ có speaker a | b.`);
+    });
     if (script.template === 'chat-skit') {
         const msgs = scenes.filter((s) => s.type === 'msg');
         const count = (who) => msgs.filter((s) => speakerOf(s.speaker) === who).length;
@@ -164,6 +175,16 @@ export function validateScript(script, brief = null) {
         if (script[key].includes('*')) errors.push(`Chỉ dùng dấu * trong title (${key}).`);
     }
 
+    // Song ngữ: [[…]] chỉ trong voiceover, đúng cú pháp, và chỉ khi brief cho đọc ngoại ngữ (brief.category.foreign_language)
+    const foreign = Boolean(brief?.category?.foreign_language);
+    scenes.forEach((s, i) => {
+        if ([s.title, s.body].some(hasMarks)) errors.push(`Cảnh ${i + 1}: chỉ dùng [[ ]] trong voiceover.`);
+        if (!hasMarks(s.voiceover)) return;
+        if (brief && !foreign) errors.push(`Cảnh ${i + 1}: brief không đọc ngoại ngữ, không dùng [[ ]].`);
+        const error = bilingualError(s.voiceover);
+        if (error) errors.push(`Cảnh ${i + 1}: ${error}.`);
+    });
+
     if (!script.youtube_title.includes('#Shorts')) errors.push('youtube_title phải có "#Shorts".');
 
     const texts = [
@@ -175,7 +196,7 @@ export function validateScript(script, brief = null) {
         ...(script.site?.sections ?? []).flatMap((sec, i) => [sec.heading, sec.text, sec.button, ...(sec.items ?? [])]
             .filter(Boolean).map((text) => [`site.sections[${i}]`, text])),
         ...(script.quiz ? [['quiz.a', script.quiz.a], ['quiz.b', script.quiz.b]] : []),
-        ...(script.quiz_lang ? [['quiz_lang.stem', script.quiz_lang.stem], ...script.quiz_lang.options.map((o, i) => [`quiz_lang.options[${i}]`, o]), ['quiz_lang.explanation', script.quiz_lang.explanation]] : []),
+        ...(script.quiz_lang ? [['quiz_lang.stem', script.quiz_lang.stem], ...script.quiz_lang.options.map((o, i) => [`quiz_lang.options[${i}]`, o]), ['quiz_lang.explanation', script.quiz_lang.explanation], ...(script.quiz_lang.trap ? [['quiz_lang.trap.why', script.quiz_lang.trap.why]] : [])] : []),
         ['caption', script.caption],
         ['youtube_title', script.youtube_title],
         ['youtube_description', script.youtube_description],
@@ -217,6 +238,7 @@ export function validateScript(script, brief = null) {
             const options = (question.options ?? []).map((o) => normalize(o));
             if (q.options.length !== options.length || q.options.some((o, i) => normalize(o) !== options[i])) errors.push('quiz_lang.options phải giữ nguyên các phương án trong brief.facts.question.');
             if (normalize(q.answer) !== normalize(question.answer)) errors.push('quiz_lang.answer phải là đáp án trong brief.facts.question.');
+            if (question.trap?.option && q.trap && normalize(q.trap.option) !== normalize(question.trap.option)) errors.push('quiz_lang.trap.option phải là phương án dễ nhầm trong brief.facts.question.trap.');
         }
         // Checklist: mỗi ý là một mục có trong brief (Unit / chủ điểm ngữ pháp của website, hoặc facts.checklist của ý tưởng)
         const items = [...(brief.facts?.units ?? []), ...(brief.facts?.grammar ?? []), ...(brief.facts?.checklist ?? [])].map((x) => lower(x?.title ?? x)).filter(Boolean);
@@ -229,6 +251,14 @@ export function validateScript(script, brief = null) {
         if (script.template === 'mistake' && question?.answer) {
             const answer = lower(question.answer);
             if (!scenes.some((s) => s.type === 'right' && [s.title, s.body, s.voiceover].some((t) => lower(plain(t)).includes(answer)))) errors.push('Cảnh "right" phải nêu đúng đáp án trong brief.facts.question.');
+        }
+
+        errors.push(...languageBriefRules(script, brief));
+
+        // Chuỗi theo mùa: hook nêu đúng số tập ("Ngày 5/30") để người xem theo dõi
+        const series = brief.facts?.series;
+        if (series?.episode && series?.total && !plain(scenes[0].title).includes(`${series.episode}/${series.total}`)) {
+            errors.push(`Cảnh 1: title phải có số tập "${series.episode}/${series.total}" của chuỗi (vd "Ngày ${series.episode}/${series.total}").`);
         }
 
         const quote = normalize(brief.facts?.review?.quote);
@@ -260,7 +290,8 @@ export function validateScript(script, brief = null) {
         // Khối brand: chỉ tính chữ nói được (tên, tên miền, nhãn CTA, hashtag); bỏ màu / giọng / font / logo
         // để mã màu như "#1E293B" không vô tình "hợp thức hóa" số 293.
         const b = brief.brand && typeof brief.brand === 'object' ? brief.brand : null;
-        const briefText = JSON.stringify({ ...brief, brand: b ? { name: b.name, host: b.host, cta_label: b.cta_label, hashtags: b.hashtags } : undefined });
+        // Khối category (hướng dẫn ngành, hook mẫu) là văn mẫu, không phải dữ liệu thật: không tính
+        const briefText = JSON.stringify({ ...brief, category: undefined, brand: b ? { name: b.name, host: b.host, cta_label: b.cta_label, hashtags: b.hashtags } : undefined });
         for (const [where, text] of texts) {
             for (const match of text.matchAll(NUMBER)) {
                 const isPercent = text.slice(match.index + match[0].length).trimStart().startsWith('%');
@@ -273,4 +304,107 @@ export function validateScript(script, brief = null) {
     }
 
     return [...new Set(errors)];
+}
+
+// ---- Mẫu học ngoại ngữ: vocab, translate, dialogue ----
+
+/** Lời thoại chỉ gồm đoạn ngoại ngữ (ngoài [[ ]] chỉ còn dấu câu / khoảng trắng). */
+const onlyForeign = (text) => hasMarks(text) && !/[\p{L}\p{N}]/u.test(String(text).replace(/\[\[[\s\S]*?\]\]/g, ''));
+
+function languageRules(script) {
+    const errors = [];
+    const scenes = script.scenes;
+    if (script.vocab && script.template !== 'vocab') errors.push('Chỉ mẫu "vocab" mới có "vocab".');
+    if (script.translate && script.template !== 'translate') errors.push('Chỉ mẫu "translate" mới có "translate".');
+    if (script.pronounce && script.template !== 'pronounce') errors.push('Chỉ mẫu "pronounce" mới có "pronounce".');
+
+    if (script.template === 'pronounce') {
+        const list = script.pronounce?.words ?? [];
+        const sounds = scenes.map((s, i) => [s, i]).filter(([s]) => s.type === 'sound');
+        if (!script.pronounce) errors.push('Mẫu "pronounce" cần "pronounce" (âm luyện, danh sách từ).');
+        if (sounds.length !== list.length) errors.push('Mẫu "pronounce" cần mỗi từ trong pronounce.words đúng một cảnh "sound" (theo thứ tự).');
+        sounds.forEach(([s, i], k) => {
+            const word = lower(list[k]?.word);
+            if (word && !segments(s.voiceover).some((seg) => seg.foreign && lower(seg.text).includes(word))) errors.push(`Cảnh ${i + 1}: lời thoại phải đọc từ "${list[k].word}" trong [[ ]].`);
+        });
+    }
+
+    if (script.template === 'vocab') {
+        const list = script.vocab?.words ?? [];
+        const wordScenes = scenes.map((s, i) => [s, i]).filter(([s]) => s.type === 'word');
+        if (!script.vocab) errors.push('Mẫu "vocab" cần "vocab" (danh sách từ).');
+        if (wordScenes.length !== list.length) errors.push('Mẫu "vocab" cần mỗi từ trong vocab.words đúng một cảnh "word" (theo thứ tự).');
+        wordScenes.forEach(([s, i], k) => {
+            const word = lower(list[k]?.word);
+            const said = segments(s.voiceover).some((seg) => seg.foreign && lower(seg.text).includes(word));
+            if (word && !said) errors.push(`Cảnh ${i + 1}: lời thoại phải đọc từ "${list[k].word}" trong [[ ]].`);
+        });
+    }
+
+    if (script.template === 'translate') {
+        const t = script.translate;
+        if (!t) errors.push('Mẫu "translate" cần "translate" (câu tiếng Việt, câu đáp án).');
+        const asks = scenes.map((s, i) => [s, i]).filter(([s]) => s.type === 'ask');
+        if (asks.length !== 1 || scenes.filter((s) => s.type === 'solution').length !== 1) errors.push('Mẫu "translate" cần đúng 1 cảnh "ask" và 1 cảnh "solution".');
+        else {
+            const [ask, at] = asks[0];
+            const solution = scenes[at + 1];
+            if (solution?.type !== 'solution') errors.push('Cảnh "solution" phải ngay sau cảnh "ask".');
+            if (ask.hold === undefined || ask.hold < 2) errors.push('Cảnh "ask" cần "hold" 2–4 giây để người xem kịp dịch.');
+            if (t && [ask.title, ask.body, ask.voiceover].some((x) => lower(plain(x)).includes(lower(t.en)))) errors.push('Cảnh "ask" không được lộ câu đáp án.');
+            if (solution?.type === 'solution' && !hasMarks(solution.voiceover)) errors.push('Cảnh "solution" phải đọc câu đáp án trong [[ ]].');
+        }
+        if (t?.note && wordCount(t.note) > MAX_EXPLANATION_WORDS) errors.push(`translate.note tối đa ${MAX_EXPLANATION_WORDS} từ.`);
+    }
+
+    if (script.template === 'dialogue') {
+        const lines = scenes.filter((s) => s.type === 'line');
+        const count = (who) => lines.filter((s) => s.speaker === who).length;
+        if (lines.length < 4 || lines.length > 6 || count('a') < 2 || count('b') < 2) errors.push('Mẫu "dialogue" cần 4–6 cảnh "line", mỗi nhân vật (a, b) ít nhất 2 câu.');
+        scenes.forEach((s, i) => {
+            if (s.type === 'line' && !onlyForeign(s.voiceover)) errors.push(`Cảnh ${i + 1}: lời thoại cảnh "line" phải nằm trọn trong [[ ]] (đọc giọng nhân vật).`);
+        });
+        const lastLine = scenes.findLastIndex((s) => s.type === 'line');
+        if (!scenes.some((s, i) => s.type === 'point' && i > lastLine)) errors.push('Mẫu "dialogue" cần 1 cảnh "point" sau hội thoại (giải thích cụm đáng nhớ).');
+    }
+    return errors;
+}
+
+/** Nội dung ngoại ngữ chép nguyên văn từ brief (facts.vocab / facts.translate / facts.dialogue). */
+function languageBriefRules(script, brief) {
+    const errors = [];
+    const facts = brief.facts ?? {};
+
+    const known = (facts.vocab?.words ?? []).filter((w) => w?.word);
+    if (script.vocab && known.length) {
+        script.vocab.words.forEach((w, k) => {
+            const fact = known.find((f) => lower(f.word) === lower(w.word));
+            if (!fact) errors.push(`vocab.words[${k}].word phải là một từ trong brief.facts.vocab.words.`);
+            else if (w.example_en && fact.example_en && normalize(w.example_en) !== normalize(fact.example_en)) errors.push(`vocab.words[${k}].example_en phải giữ nguyên câu ví dụ trong brief.`);
+        });
+    }
+
+    const sounds = (facts.pronounce?.words ?? []).filter((w) => w?.word);
+    if (script.pronounce && sounds.length) {
+        script.pronounce.words.forEach((w, k) => {
+            const fact = sounds.find((f) => lower(f.word) === lower(w.word));
+            if (!fact) errors.push(`pronounce.words[${k}].word phải là một từ trong brief.facts.pronounce.words.`);
+            else if (fact.ipa && normalize(w.ipa) !== normalize(fact.ipa)) errors.push(`pronounce.words[${k}].ipa phải giữ nguyên phiên âm trong brief.`);
+        });
+    }
+
+    const t = facts.translate;
+    if (script.translate && t?.en) {
+        if (normalize(script.translate.en) !== normalize(t.en)) errors.push('translate.en phải giữ nguyên câu đáp án trong brief.facts.translate.');
+        if (t.vi && normalize(script.translate.vi) !== normalize(t.vi)) errors.push('translate.vi phải giữ nguyên câu tiếng Việt trong brief.facts.translate.');
+    }
+
+    const expected = (facts.dialogue?.lines ?? []).filter((l) => l?.en);
+    if (script.template === 'dialogue' && expected.length) {
+        const lines = script.scenes.filter((s) => s.type === 'line');
+        const same = lines.length === expected.length
+            && lines.every((s, k) => s.speaker === expected[k].speaker && normalize(plain(s.title)) === normalize(expected[k].en));
+        if (!same) errors.push('Các cảnh "line" phải chép đúng thứ tự, nhân vật và câu trong brief.facts.dialogue.lines.');
+    }
+    return errors;
 }

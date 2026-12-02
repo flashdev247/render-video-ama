@@ -44,7 +44,11 @@
         "gone"
       ],
       "answer": "goes",
-      "explanation": "Chủ ngữ She là ngôi thứ ba số ít nên động từ thêm es: goes."
+      "explanation": "Chủ ngữ She là ngôi thứ ba số ít nên động từ thêm es: goes.",
+      "trap": {
+        "option": "go",
+        "why": "Go dùng cho I, you, we, they."
+      }
     },
     "words": [
       {

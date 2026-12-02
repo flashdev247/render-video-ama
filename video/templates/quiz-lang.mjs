@@ -1,6 +1,7 @@
 // Câu hỏi luyện tập (chủ đề ưu tiên của website): cảnh "question" hiện đề + 2–4 phương án (A–D), đếm ngược trong
 // khoảng "hold"; cảnh "reveal" tô xanh đáp án đúng, làm mờ phương án khác và hiện giải thích ngắn. Đề, phương án, đáp án
-// lấy nguyên văn từ script.quiz_lang (luật đã so với brief). Chỉ chữ, không ảnh.
+// lấy nguyên văn từ script.quiz_lang (luật đã so với brief). Có quiz_lang.trap thì cảnh "reveal" viền đỏ phương án dễ
+// nhầm và hiện vì sao nó sai. Chỉ chữ, không ảnh.
 import { ctaScene, esc, hookScene, words } from './base.mjs';
 
 const r = (n) => Math.round(n * 1000) / 1000;
@@ -15,6 +16,16 @@ export const css = `
 .ql-opt.good { border-color: #22C55E; background: rgba(34,197,94,.16); }
 .ql-opt.good b { background: #16A34A; color: #fff; }
 .ql-why { position: absolute; left: 72px; right: 180px; top: 1330px; font-size: 40px; line-height: 1.3; color: var(--muted); }
+/* Cảnh đáp án: đề, phương án, giải thích xếp thành một cột (không chồng nhau dù có 4 phương án và dòng bẫy) */
+.ql-flow { position: absolute; left: 72px; right: 180px; top: 400px; display: flex; flex-direction: column; gap: 22px; }
+.ql-flow .ql-stem, .ql-flow .ql-opts, .ql-flow .ql-why, .ql-flow .ql-trap { position: static; }
+.ql-flow .ql-stem { font-size: 42px; padding: 20px 28px; }
+.ql-flow .ql-opts { gap: 16px; }
+.ql-flow .ql-opt { padding: 12px 24px; font-size: 38px; }
+.ql-flow .ql-opt b { width: 64px; height: 64px; font-size: 38px; border-radius: 18px; }
+.ql-flow .ql-why { font-size: 38px; }
+.ql-trap { font-size: 34px; line-height: 1.3; color: #FCA5A5; }
+.ql-opt.trap { border-color: #F87171; }
 .ql-count { position: absolute; right: 200px; top: 250px; width: 140px; height: 140px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 86px; font-weight: 700; display: flex; align-items: center; justify-content: center; opacity: 0; z-index: 3; }
 .ql-count span { position: absolute; opacity: 0; }
 `;
@@ -24,8 +35,16 @@ const LETTERS = ['A', 'B', 'C', 'D'];
 function options(quiz, revealed) {
     return `<div class="ql-opts">${quiz.options.map((o, i) => {
         const good = revealed && o === quiz.answer;
-        return `<div class="ql-opt o${i} ${good ? 'good' : ''} ${revealed && !good ? 'bad' : ''}"><b>${LETTERS[i]}</b><span>${esc(o)}</span></div>`;
+        const trap = revealed && quiz.trap?.option === o;
+        return `<div class="ql-opt o${i} ${good ? 'good' : ''} ${revealed && !good ? 'bad' : ''} ${trap ? 'trap' : ''}"><b>${LETTERS[i]}</b><span>${esc(o)}</span></div>`;
     }).join('')}</div>`;
+}
+
+/** Dòng "vì sao phương án dễ nhầm sai" (quiz_lang.trap). */
+function trapHtml(quiz) {
+    if (!quiz.trap) return '';
+    const i = quiz.options.indexOf(quiz.trap.option);
+    return `<div class="ql-trap">✗ ${i >= 0 ? `${LETTERS[i]}. ` : ''}${esc(quiz.trap.option)}: ${esc(quiz.trap.why)}</div>`;
 }
 
 export function renderScene(scene, t, ctx) {
@@ -38,9 +57,9 @@ export function renderScene(scene, t, ctx) {
     const html = `
   <div class="scene ${scene.type}" id="${id}" data-start="${r(t.start)}" data-duration="${r(t.dur)}">
     <div class="ql-title">${words(scene.title)}</div>
-    <div class="ql-stem">${esc(quiz.stem)}</div>
-    ${options(quiz, reveal)}
-    ${reveal ? `<div class="ql-why">${esc(quiz.explanation)}</div>` : '<div class="ql-count"><span>3</span><span>2</span><span>1</span></div>'}
+    ${reveal
+        ? `<div class="ql-flow"><div class="ql-stem">${esc(quiz.stem)}</div>${options(quiz, true)}<div class="ql-why">${esc(quiz.explanation)}</div>${trapHtml(quiz)}</div>`
+        : `<div class="ql-stem">${esc(quiz.stem)}</div>${options(quiz, false)}<div class="ql-count"><span>3</span><span>2</span><span>1</span></div>`}
   </div>`;
 
     const tweens = [`tl.from("#${id} .ql-title .w", { opacity: 0, y: 40, duration: 0.4, stagger: 0.05, ease: "power3.out" }, ${r(t.start)});`];
@@ -65,6 +84,8 @@ export function renderScene(scene, t, ctx) {
             `tl.fromTo("#${id} .ql-opt.good", { scale: 1 }, { scale: 1.04, boxShadow: "0 0 50px rgba(34,197,94,.5)", duration: 0.4, ease: "back.out(2)" }, ${r(t.start + 0.3)});`,
             `tl.from("#${id} .ql-why", { opacity: 0, y: 30, duration: 0.4, ease: "power3.out" }, ${r(t.start + 0.7)});`,
         );
+        // Phương án dễ nhầm: hiện lý do sai khoảng giữa lời thoại
+        if (quiz.trap) tweens.push(`tl.from("#${id} .ql-trap", { opacity: 0, y: 30, duration: 0.4, ease: "power3.out" }, ${r(t.start + t.voiceAt + Math.max(1.2, t.voice * 0.5))});`);
         sfx.push({ name: 'ding', at: t.start + 0.5, volume: 0.32 });
     }
     return { html, tweens, sfx };
