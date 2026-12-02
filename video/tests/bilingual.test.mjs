@@ -14,6 +14,12 @@ test('tách đoạn tiếng Việt / ngoại ngữ, dấu câu lẻ dính vào �
     ]);
     assert.deepEqual(segments('[[How are you?]]'), [{ text: 'How are you?', foreign: true }]);
     assert.deepEqual(segments('Chỉ tiếng Việt.'), [{ text: 'Chỉ tiếng Việt.', foreign: false }]);
+    // Đoạn mở đầu bằng gạch ngang / ngoặc làm giọng đọc trả rỗng: bỏ ký tự đó
+    assert.deepEqual(segments('[[Impressive]] – ấn tượng. ([[I am fine]])'), [
+        { text: 'Impressive', foreign: true },
+        { text: 'ấn tượng.', foreign: false },
+        { text: 'I am fine', foreign: true },
+    ]);
 });
 
 test('kiểm cú pháp [[ ]]', () => {

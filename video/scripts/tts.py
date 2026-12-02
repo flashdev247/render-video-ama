@@ -92,14 +92,42 @@ def duration(path: Path) -> float:
     return float(out or 0)
 
 
+def speakable(text: str) -> str:
+    """Bỏ ký tự không đọc được ở đầu đoạn (gạch ngang, ngoặc, mũi tên…): edge-tts trả rỗng (NoAudioReceived) với đoạn như
+    "– ấn tượng" hay "(". Đoạn không còn chữ / số thì trả chuỗi rỗng (bỏ đoạn)."""
+    text = re.sub(r"^[^\w]+", "", text.strip()).strip()
+    return text if re.search(r"[^\W_]", text) else ""
+
+
+SEGMENT_RETRIES = 6
+
+
+async def synthesize_retry(text: str, voice: str, rate: str, mp3_path: Path) -> list[dict]:
+    """Đọc một đoạn, thử lại riêng đoạn đó: dịch vụ giọng đọc thỉnh thoảng trả rỗng (NoAudioReceived) ngẫu nhiên, nhất là
+    đoạn ngắn; thử lại cả cảnh thì cảnh nhiều đoạn gần như luôn có một đoạn hỏng."""
+    for attempt in range(1, SEGMENT_RETRIES + 1):
+        try:
+            return await synthesize(text, voice, rate, mp3_path)
+        except Exception as exc:
+            if attempt == SEGMENT_RETRIES:
+                raise
+            print(f"TTS đoạn \"{text[:30]}\" ({voice}) lỗi lần {attempt}: {exc}", file=sys.stderr)
+            await asyncio.sleep(2 * attempt)
+    raise RuntimeError("không đọc được đoạn")
+
+
 async def synthesize_segments(segments: list[dict], rate: str, mp3_path: Path) -> list[dict]:
     """Đọc từng đoạn (giọng riêng), nối thành một file; mốc từ của đoạn sau cộng độ dài các đoạn trước."""
     words: list[dict] = []
     parts: list[Path] = []
     offset = 0.0
+    segments = [{**seg, "text": speakable(seg["text"])} for seg in segments]
+    segments = [seg for seg in segments if seg["text"]]
+    if not segments:
+        raise RuntimeError("cảnh không có đoạn nào đọc được")
     for k, seg in enumerate(segments):
         part = mp3_path.with_name(f"{mp3_path.stem}-{k}.mp3")
-        seg_words = await synthesize(seg["text"], seg["voice"], rate, part)
+        seg_words = await synthesize_retry(seg["text"], seg["voice"], rate, part)
         words.extend({**w, "t": round(w["t"] + offset, 3)} for w in seg_words)
         offset += duration(part)
         parts.append(part)
@@ -131,10 +159,13 @@ async def main() -> None:
             try:
                 voice = (data.get("voices") or [None] * len(data["scenes"]))[i] or data["voice"]
                 segments = (data.get("segments") or [None] * len(data["scenes"]))[i]
-                if segments:
+                # Đọc song ngữ hỏng mãi (lần thử cuối): đọc cả cảnh một giọng để video vẫn ra, thay vì dừng cả lần render
+                if segments and attempt < RETRIES:
                     words = await synthesize_segments(segments, data.get("rate", "+0%"), mp3_path)
                 else:
-                    words = await synthesize(text, voice, data.get("rate", "+0%"), mp3_path)
+                    if segments:
+                        print(f"TTS cảnh {i + 1}: đọc song ngữ không được, đọc cả cảnh một giọng.", file=sys.stderr)
+                    words = await synthesize(speakable(text) or text, voice, data.get("rate", "+0%"), mp3_path)
                 break
             except Exception as exc:  # mạng chập chờn: thử lại
                 print(f"TTS cảnh {i + 1} lỗi lần {attempt}: {exc}", file=sys.stderr)

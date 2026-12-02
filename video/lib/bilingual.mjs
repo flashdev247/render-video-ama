@@ -42,12 +42,16 @@ export function segments(text) {
     for (const part of parts) {
         const foreign = part.startsWith('[[') && part.endsWith(']]');
         let value = (foreign ? part.slice(2, -2) : part).trim();
-        // Dấu câu đứng đầu đoạn (", nghĩa là…") thuộc về đoạn trước để giọng trước ngắt đúng chỗ
-        const lead = value.match(/^[,.;:!?…)\]"'”’\s]+/u)?.[0] ?? '';
-        if (lead && out.length) {
-            out[out.length - 1].text += lead.trim();
+        // Ký tự không phải chữ / số ở đầu đoạn (", nghĩa là…", "– ấn tượng"): bỏ khỏi đoạn này (giọng đọc trả rỗng với đoạn
+        // mở đầu bằng gạch ngang, ngoặc…); dấu câu thì dính vào đoạn trước để giọng trước ngắt đúng chỗ
+        const lead = value.match(/^[^\p{L}\p{N}]+/u)?.[0] ?? '';
+        if (lead) {
+            const punct = lead.replace(/[^,.;:!?…]/gu, '');
+            if (punct && out.length) out[out.length - 1].text += punct;
             value = value.slice(lead.length).trim();
         }
+        // Cuối đoạn: bỏ ký tự thừa (mở ngoặc, gạch ngang trước [[…]]), giữ dấu câu
+        value = value.replace(/[^\p{L}\p{N},.;:!?…"'”’)\]]+$/u, '').trim();
         if (value && /[\p{L}\p{N}]/u.test(value)) out.push({ text: value, foreign });
     }
     return out;
